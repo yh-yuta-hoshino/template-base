@@ -10,13 +10,13 @@ esac
 printf '状態: %s\n' "$state"
 case "${1:-status}" in
   status) exit 0 ;;
-  check)
-    if [ "$state" != 開発中 ] && [ ! -f scripts/test.sh ]; then
+  check|ci)
+    if [ "$state" != 開発中 ] && [ ! -f scripts/test.sh ] && [ ! -f scripts/test-local.sh ]; then
       printf '%s\n' 'プロジェクトのテストは未設定です。初期化は完了していません。'
       exit 0
     fi ;;
   verify) ;;
-  *) fail '使い方: sh scripts/project.sh [status|check|verify] [--compact]' ;;
+  *) fail '使い方: sh scripts/project.sh [status|check|verify|ci] [--compact]' ;;
 esac
 if [ "$state" = 開発中 ] || [ "$1" = verify ]; then
   [ -s README.md ] || fail 'README.md が必要です。'
@@ -33,6 +33,16 @@ if [ "$state" = 開発中 ] || [ "$1" = verify ]; then
 fi
 [ -s scripts/test.sh ] && grep -Eq '^[[:space:]]*[^#[:space:]]' scripts/test.sh ||
   fail 'scripts/test.sh に実際のテストコマンドを設定してください。'
+suite=scripts/test.sh
+if [ "$1" != ci ]; then
+    if [ -f scripts/test-local.sh ]; then
+        suite=scripts/test-local.sh
+        grep -Eq '^[[:space:]]*[^#[:space:]]' "$suite" || fail 'ローカル検査が空です'
+    else
+        echo '互換動作: test-local.sh 未設定のため test.sh を実行' >&2
+    fi
+fi
+printf '実行: %s\n' "$suite"
 if [ "${2:-}" = --compact ]; then
     # 標準エラーと標準入力はそのまま渡し、失敗時は標準出力も全件返す。
     exec python3 -c '
@@ -42,7 +52,7 @@ import sys
 import tempfile
 
 with tempfile.TemporaryFile() as log:
-    result = subprocess.run(["sh", "scripts/test.sh"], stdout=log)
+    result = subprocess.run(["sh", sys.argv[1]], stdout=log)
     size = log.tell()
     start = max(0, size - 1200) if result.returncode == 0 else 0
     log.seek(start)
@@ -52,6 +62,6 @@ with tempfile.TemporaryFile() as log:
     else:
         shutil.copyfileobj(log, sys.stdout.buffer)
     sys.exit(result.returncode if result.returncode >= 0 else 128 - result.returncode)
-'
+' "$suite"
 fi
-exec sh scripts/test.sh
+exec sh "$suite"

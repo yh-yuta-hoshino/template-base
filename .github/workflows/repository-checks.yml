@@ -72,5 +72,12 @@ jobs:
       - name: テンプレートの構成を確認
         run: sh scripts/template-check.sh
       # 派生先で必要なランタイムや依存関係はこの直前に準備する。
-      - name: 初期化状態とプロジェクトのテストを確認
-        run: sh scripts/project.sh check
+      - name: プロジェクトの全体検査
+        run: sh scripts/project.sh ci
+      - name: テンプレート本体の回帰検査
+        if: hashFiles('scripts/test-template.sh') != '' && hashFiles('scripts/test-install.sh') != ''
+        run: |
+          if grep -Fxq '状態: 未着手' docs/PROJECT.md; then
+            sh scripts/test-template.sh
+            sh scripts/test-install.sh
+          fi

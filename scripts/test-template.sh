@@ -132,3 +132,26 @@ TEST
     cmp "$tmp/full" "$tmp/failed"
     cmp "$tmp/err" "$tmp/fail-err"
 )
+
+# 旧版の互換動作は上で検査。短時間の検査を設定したら全体検査と分離する。
+(
+    cd "$src"
+    echo 'echo local >> "$TRACE"' >scripts/test-local.sh
+    echo 'echo ci >> "$TRACE"' >scripts/test.sh
+    export TRACE="$tmp/trace"
+    sh scripts/project.sh check --compact
+    sh scripts/project.sh ci
+    printf 'local\nci\n' > "$tmp/expected"
+    cmp "$tmp/expected" "$TRACE"
+    echo 'exit 9' > scripts/test-local.sh
+    result=0
+    sh scripts/project.sh check --compact || result=$?
+    test "$result" = 9
+    sh scripts/project.sh ci
+    echo 'exit 8' > scripts/test.sh
+    result=0
+    sh scripts/project.sh ci || result=$?
+    test "$result" = 8
+    echo '# empty' >scripts/test-local.sh
+    if sh scripts/project.sh check; then exit 1; fi
+)
