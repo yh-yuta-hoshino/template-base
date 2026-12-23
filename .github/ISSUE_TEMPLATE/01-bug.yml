@@ -1,36 +1,14 @@
-name: 不具合報告
-description: 期待と異なる動作を報告します
+name: 不具合メモ
+description: 再現方法と修正後の確認点を残す
 body:
-- type: markdown
-  attributes:
-    value: 機密情報を除いてください。脆弱性は SECURITY.md の手順で非公開報告してください。
-- type: textarea
-  id: field-1
-  attributes:
-    label: 発生環境とバージョン
-  validations:
-    required: true
-- type: textarea
-  id: field-2
-  attributes:
-    label: 再現手順と発生頻度
-  validations:
-    required: true
-- type: textarea
-  id: field-3
-  attributes:
-    label: 期待した動作
-  validations:
-    required: true
-- type: textarea
-  id: field-4
-  attributes:
-    label: 実際の動作
-  validations:
-    required: true
-- type: textarea
-  id: field-5
-  attributes:
-    label: 補足ログや画像
-  validations:
-    required: false
+  - type: textarea
+    id: symptoms
+    attributes:
+      label: 現象と期待する動作
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 再現手順と環境
+      description: ログを貼る場合は機密情報を除く。脆弱性は SECURITY.md に従う。

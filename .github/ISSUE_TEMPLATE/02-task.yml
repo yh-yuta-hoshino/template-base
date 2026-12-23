@@ -1,0 +1,15 @@
+name: 作業メモ
+description: 機能追加、調査、保守などの続きを記録する
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: 完了条件
+      placeholder: 何ができれば終わりか
+    validations:
+      required: true
+  - type: textarea
+    id: next
+    attributes:
+      label: 次にやること
+      placeholder: 試したこと、再開するファイルやコマンド、判断を保留した理由

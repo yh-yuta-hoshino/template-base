@@ -1,7 +1,7 @@
 # 開発エージェント向け指示
 
 このファイルはリポジトリ全体に適用する。対象ディレクトリの AGENTS.md に具体的な指示があれば、その範囲で優先する。
-人とエージェントに共通の規約は [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md) を参照する。
+個人開発の規約は [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md) を参照する。
 
 ## 作業手順
 
@@ -12,12 +12,13 @@
 5. 変更に対応するテストと静的検査を実行する。設定や手順を変えた場合は利用例も更新する。
 6. git diff と git diff --cached の両方を確認し、新規ファイルの漏れや意図しない差分を点検する。
 
-## Git とレビュー
+## Git と自己確認
 
 - ブランチを作る場合は type/short-description とする。例は fix/empty-input。
 - コミットメッセージと PR は [Conventional Commits 1.0.0](https://www.conventionalcommits.org/ja/v1.0.0/) に従う。接頭辞（`type`、任意の `(scope)` と `!`、末尾の `: `）とフッターを除き、コミット件名・PR タイトルの要約と双方の本文は必ず日本語で書く。例は fix(parser): 空入力での例外を防ぐ。
 - 一つのコミットに一つの目的を持たせる。対象パスを指定してステージし、生成物や個人設定の混入を防ぐ。
-- PR は [.github/pull_request_template.md](.github/pull_request_template.md) に従う。関連 Issue、互換性、検証結果、残るリスクを明記する。
+- Issue、作業ブランチ、PR、第三者の承認は任意。直接コミットできる運用でも、エージェントは依頼された範囲でのみ Git 操作を行う。
+- PR を作成する場合は [.github/pull_request_template.md](.github/pull_request_template.md) に変更理由と検証結果を記載する。
 - コミット、push、PR 作成、マージ、公開は依頼で許可された範囲で行う。履歴の書き換えや強制 push は明示的な指示がある場合に限る。
 
 ## 情報の扱いと報告
