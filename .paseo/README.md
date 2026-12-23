@@ -17,20 +17,20 @@ Paseo を実行するホストまたはコンテナに Git、Python 3.9 以上�
 | template-check | テンプレートの必須ファイル、導入記録、Paseo の設定 |
 | template-source | テンプレート元の URL |
 | project-status | 初期化の進行状態 |
-| verify | 初期化の完了条件とプロジェクトのテスト |
+| verify | 初期化の完了条件とローカル検査 |
 | status | 現在のブランチ、変更、未追跡ファイル |
 | branches | ローカルブランチと取得済みのリモート追跡ブランチ |
 | worktrees | 各作業ディレクトリと使用中のブランチ |
 | history | 現在の履歴を最大20件 |
 | changes | 未ステージ、ステージ済みの順にファイル別の変更量 |
-| check | 追跡対象の両方の差分に含まれる空白エラーや競合マーカー |
+| check | 差分・共通構成・ローカル検査（最初の失敗で停止） |
 | pr-status | GitHub 上の自分に関連する PR の状況 |
 
 `pr-status` だけは GitHub のリモートと、Paseo 実行ユーザーで認証済みの GitHub CLI が必要。認証状態は同じ環境で `gh auth status` を使って確認する。GitHub を使わない場合はこの項目を削除してよい。
 
 ## 派生プロジェクトでの変更
 
-- 依存関係の準備は [setup.sh](../scripts/setup.sh)、テストや静的解析はルートの `scripts/test.sh` に追加する。初期状態では依存関係をインストールせず、未追跡ファイルの内容やコミット済みの変更も検査しない。
+- 依存関係の準備は [setup.sh](../scripts/setup.sh)、高速な検査は `scripts/test-local.sh`、CI の全体検査は `scripts/test.sh` に追加する。初期状態では依存関係をインストールせず、未追跡ファイルの内容やコミット済みの変更も検査しない。
 - 言語固有のコマンドは `paseo.json` の `scripts` に追加する。常駐サーバーは `type` を `service` にし、ポートには `$PASEO_PORT` を使う。
 - 認証情報、個人用の絶対パス、ホスト設定をコミットしない。Paseo のスクリプトでは .env の複製、ブランチ切り替え、コミット、push、PR 作成を自動化しない。
 
