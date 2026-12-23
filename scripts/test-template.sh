@@ -110,3 +110,25 @@ PY
     if sh scripts/setup.sh; then exit 1; fi
     test -f "$tmp/legacy/README.md"
 )
+
+# テスト出力の短縮は成功時の標準出力だけに適用する。
+(
+    cd "$src"
+    cat >scripts/test.sh <<'TEST'
+echo BEGIN
+python3 -c 'print("x" * 5000)'
+echo END
+echo diagnostic >&2
+exit "${TEST_EXIT:-0}"
+TEST
+    sh scripts/project.sh check > "$tmp/full" 2>"$tmp/err"
+    sh scripts/project.sh check --compact > "$tmp/short" 2>"$tmp/short-err"
+    cmp "$tmp/err" "$tmp/short-err"
+    grep -Fx END "$tmp/short"
+    if grep -Fx BEGIN "$tmp/short"; then exit 1; fi
+    result=0
+    TEST_EXIT=17 sh scripts/project.sh check --compact > "$tmp/failed" 2>"$tmp/fail-err" || result=$?
+    test "$result" = 17
+    cmp "$tmp/full" "$tmp/failed"
+    cmp "$tmp/err" "$tmp/fail-err"
+)

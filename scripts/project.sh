@@ -16,7 +16,7 @@ case "${1:-status}" in
       exit 0
     fi ;;
   verify) ;;
-  *) fail '使い方: sh scripts/project.sh [status|check|verify]' ;;
+  *) fail '使い方: sh scripts/project.sh [status|check|verify] [--compact]' ;;
 esac
 if [ "$state" = 開発中 ] || [ "$1" = verify ]; then
   [ -s README.md ] || fail 'README.md が必要です。'
@@ -33,4 +33,25 @@ if [ "$state" = 開発中 ] || [ "$1" = verify ]; then
 fi
 [ -s scripts/test.sh ] && grep -Eq '^[[:space:]]*[^#[:space:]]' scripts/test.sh ||
   fail 'scripts/test.sh に実際のテストコマンドを設定してください。'
+if [ "${2:-}" = --compact ]; then
+    # 標準エラーと標準入力はそのまま渡し、失敗時は標準出力も全件返す。
+    exec python3 -c '
+import shutil
+import subprocess
+import sys
+import tempfile
+
+with tempfile.TemporaryFile() as log:
+    result = subprocess.run(["sh", "scripts/test.sh"], stdout=log)
+    size = log.tell()
+    start = max(0, size - 1200) if result.returncode == 0 else 0
+    log.seek(start)
+    if start:
+        print(f"テスト終了コード 0。標準出力の先頭 {start} バイトを省略", flush=True)
+        sys.stdout.buffer.write(log.read().decode("utf-8", "replace").encode("utf-8"))
+    else:
+        shutil.copyfileobj(log, sys.stdout.buffer)
+    sys.exit(result.returncode if result.returncode >= 0 else 128 - result.returncode)
+'
+fi
 exec sh scripts/test.sh

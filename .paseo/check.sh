@@ -10,4 +10,4 @@ git --no-pager diff --cached --check || result=1
 [ "$result" -eq 0 ] || exit "$result"
 
 sh scripts/template-check.sh
-exec sh scripts/project.sh check
+exec sh scripts/project.sh check "${1:-}"
