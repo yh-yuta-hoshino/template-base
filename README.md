@@ -7,6 +7,7 @@ GitHub の **Use this template** で新しいリポジトリを作り、その�
 目的が決まっていない場合は「この派生リポジトリの初期化を始めて」と伝えると、必要な情報から確認します。別セッションでは「プロジェクト記録を読んで続きから進めて」と伝えられます。
 
 - [初回の引き渡し手順](docs/SETUP.md)
+- [開発環境と必要ツール](docs/ENVIRONMENT.md)
 - [プロジェクト記録](docs/PROJECT.md)
 - [エージェント向け指示](AGENTS.md)
 - [個人開発の進め方](.github/CONTRIBUTING.md)

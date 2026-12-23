@@ -2,6 +2,8 @@
 
 テンプレート元では Settings → General で Template repository を有効にする。新しいプロジェクトは Use this template から作成し、用途に合わせて公開範囲を選ぶ。
 
+最初に [開発環境](ENVIRONMENT.md) を確認し、`sh scripts/doctor.sh` を実行する。
+
 ## 人が行うこと
 
 1. 派生先の名前と公開範囲を選び、新しいリポジトリを作成する。通常は既定ブランチだけでよい。
