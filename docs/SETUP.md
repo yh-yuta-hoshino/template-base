@@ -21,3 +21,7 @@ Dependabot は GitHub Actions を毎週確認する。自動生成された英�
 ## 任意の機能
 
 Issues を使う場合は作業メモと不具合メモを利用できる。PR を使わない変更は自動生成のリリースノートに頼らず、必要な内容を CHANGELOG.md に残す。
+
+## Paseo を使う場合
+
+[開発手順](../.paseo/README.md) に従って新しい作業ツリーで setup と check を確認する。派生先のテストコマンドを追加したら AGENTS.md にも反映する。Paseo を使わなくても通常の Git 操作に追加設定は不要。

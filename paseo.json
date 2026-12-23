@@ -1,0 +1,14 @@
+{
+  "worktree": {
+    "setup": "sh .paseo/setup.sh"
+  },
+  "scripts": {
+    "status": { "command": "git status --short --branch" },
+    "branches": { "command": "git --no-pager branch -avv" },
+    "worktrees": { "command": "git worktree list" },
+    "history": { "command": "git --no-pager log --oneline --decorate --graph -20" },
+    "changes": { "command": "git --no-pager diff --stat && git --no-pager diff --cached --stat" },
+    "check": { "command": "sh .paseo/check.sh" },
+    "pr-status": { "command": "gh pr status" }
+  }
+}

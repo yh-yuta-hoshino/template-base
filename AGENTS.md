@@ -12,6 +12,11 @@
 5. 変更に対応するテストと静的検査を実行する。設定や手順を変えた場合は利用例も更新する。
 6. git diff と git diff --cached の両方を確認し、新規ファイルの漏れや意図しない差分を点検する。
 
+## Paseo での作業
+
+- 作業開始時に `git status --short --branch` と `git worktree list` で対象を確認する。他の作業ツリーには変更を加えない。
+- 変更後はルートで `sh .paseo/check.sh` を実行し、未追跡ファイルとプロジェクト固有のテストも別途確認する。
+
 ## Git と自己確認
 
 - ブランチを作る場合は type/short-description とする。例は fix/empty-input。

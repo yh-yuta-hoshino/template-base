@@ -15,6 +15,7 @@
 <!-- 主な処理の入口、設計上の制約、変更時に注意する点を残す。 -->
 
 - [個人開発の進め方](.github/CONTRIBUTING.md)
+- [Paseo での開発](.paseo/README.md)
 - [変更履歴](CHANGELOG.md)
 - [セキュリティ対応](.github/SECURITY.md)
 
