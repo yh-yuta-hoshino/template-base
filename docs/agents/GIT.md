@@ -6,6 +6,7 @@
 
 - ブランチを作る場合は type/short-description とする。例は fix/empty-input。
 - コミットメッセージと PR は [Conventional Commits 1.0.0](https://www.conventionalcommits.org/ja/v1.0.0/) に従う。接頭辞（`type`、任意の `(scope)` と `!`、末尾の `: `）とフッターを除き、コミット件名・PR タイトルの要約と双方の本文は必ず日本語で書く。例は fix(parser): 空入力での例外を防ぐ。
+- `git revert` が生成した `Revert "元の件名"` は元の言語のまま使用できる。PR タイトルには通常の規約を適用する。
 - 一つのコミットに一つの目的を持たせる。対象パスを指定してステージし、生成物や個人設定の混入を防ぐ。
 - Issue、作業ブランチ、PR、第三者の承認は任意。
 - PR を作成する場合は [.github/pull_request_template.md](../../.github/pull_request_template.md) に変更理由と検証結果を記載する。

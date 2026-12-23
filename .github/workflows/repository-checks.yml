@@ -56,7 +56,8 @@ jobs:
           for entry in log.rstrip('\0').split('\0'):
               if entry:
                   sha, subject = entry.split(' ', 1)
-                  if not valid(subject):
+                  # git revert の自動生成形式はコミット件名だけで許可する。
+                  if not valid(subject) and not re.fullmatch(r'Revert ".*\S.*"', subject):
                       failures.append('コミット ' + sha[:12])
           for label in failures:
               print(f'::error::{label} は「type(scope): 要約」の形式で記述してください。scope は省略できます。')
