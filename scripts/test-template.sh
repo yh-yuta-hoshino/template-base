@@ -15,6 +15,11 @@ echo '# Existing' > "$tmp/legacy/README.md"
 echo 'local' > "$tmp/legacy/AGENTS.md"
 ln -s README.md "$tmp/legacy/paseo.json"
 sh "$src/scripts/adopt.sh" "$tmp/legacy" > "$tmp/plan"
+sh "$src/scripts/adopt.sh" "$tmp/legacy" --compact > "$tmp/short"
+grep -Fx "MERGE AGENTS.md" "$tmp/short"
+grep -Fx "CONFLICT paseo.json" "$tmp/short"
+grep -q "^省略件数 " "$tmp/short"
+if grep -Eq "^(KEEP|SKIP) " "$tmp/short"; then exit 1; fi
 grep -Fx 'MERGE AGENTS.md' "$tmp/plan"
 grep -Fx 'KEEP README.md' "$tmp/plan"
 grep -Fx 'ADD scripts/project.sh' "$tmp/plan"
@@ -47,6 +52,12 @@ git -C "$dst" diff --binary > "$tmp/before"
 result=0
 sh "$src/scripts/upgrade.sh" "$dst" > "$tmp/plan" || result=$?
 test "$result" = 2
+result=0
+sh "$src/scripts/upgrade.sh" "$dst" --compact > "$tmp/short" || result=$?
+test "$result" = 2
+grep -Fx "CONFLICT AGENTS.md" "$tmp/short"
+grep -Fx "UPDATE .gitignore" "$tmp/short"
+if grep -Eq "^(KEEP|SKIP) " "$tmp/short"; then exit 1; fi
 grep -Fx 'CONFLICT AGENTS.md' "$tmp/plan"
 grep -Fx 'MERGE docs/SETUP.md' "$tmp/plan"
 grep -Fx 'KEEP README.md' "$tmp/plan"

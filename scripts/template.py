@@ -88,6 +88,13 @@ def source(root):
     return rev, config
 
 
+def report(args, action, name):
+    if args.compact and action in ("KEEP", "SKIP"):
+        args.omitted[action] += 1
+    else:
+        print(action, name)
+
+
 def adopt(args):
     target = target_root(args.target)
     require(target != ROOT, "テンプレート自身には導入できません")
@@ -105,7 +112,7 @@ def adopt(args):
             action = "KEEP"
         else:
             action = "MERGE"
-        print(action, name)
+        report(args, action, name)
 
 
 def installation(root, config):
@@ -173,7 +180,7 @@ def upgrade(args):
             print("REVIEW-REMOVED", name)
             continue
         if policy == "local":
-            print("KEEP" if current else "REVIEW-LOCAL", name)
+            report(args, "KEEP" if current else "REVIEW-LOCAL", name)
             continue
         incoming = git(ROOT, "show", head + ":" + name)
         before = git(ROOT, "show", base + ":" + name) if name in old["files"] else None
@@ -196,7 +203,7 @@ def upgrade(args):
                 action = "MERGE" if result.returncode == 0 else "CONFLICT"
         if action == "CONFLICT":
             conflicts = True
-        print(action, name)
+        report(args, action, name)
     if conflicts:
         sys.exit(2)
 
@@ -206,14 +213,21 @@ def main():
     commands = parser.add_subparsers(required=True)
     cmd = commands.add_parser("adopt")
     cmd.add_argument("target")
+    cmd.add_argument("--compact", action="store_true", help="KEEP と SKIP は件数のみ表示")
     cmd.set_defaults(run=adopt)
     commands.add_parser("source-url").set_defaults(run=show_source)
     commands.add_parser("check").set_defaults(run=check)
     cmd = commands.add_parser("upgrade")
     cmd.add_argument("target")
+    cmd.add_argument("--compact", action="store_true", help="KEEP と SKIP は件数のみ表示")
     cmd.set_defaults(run=upgrade)
     args = parser.parse_args()
-    args.run(args)
+    args.omitted = {"KEEP": 0, "SKIP": 0}
+    try:
+        args.run(args)
+    finally:
+        if any(args.omitted.values()):
+            print("省略件数", *[f"{key}={count}" for key, count in args.omitted.items()])
 
 
 if __name__ == "__main__":
