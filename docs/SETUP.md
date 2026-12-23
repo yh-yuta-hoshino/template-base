@@ -28,7 +28,7 @@ Issues を使う場合は作業メモと不具合メモを利用できる。PR �
 
 ## Paseo を使う場合
 
-[開発手順](../.paseo/README.md) に従って新しい作業ツリーで doctor、setup、check、cleanup を確認する。派生先のテストコマンドを追加したら AGENTS.md にも反映する。Paseo を使わなくても通常の Git 操作に追加設定は不要。
+[開発手順](../.paseo/README.md) に従って新しい作業ツリーで doctor、setup、check、cleanup を確認する。派生先のテストコマンドを追加したら [エージェント用の開発手順](agents/DEVELOPMENT.md) にも反映する。Paseo を使わなくても通常の Git 操作に追加設定は不要。
 
 ## テンプレートの版
 
