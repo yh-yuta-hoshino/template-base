@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-cd "$(dirname "$0")/.."
+case "$0" in */*) cd "${0%/*}/.." ;; *) exit 2 ;; esac
 failed=0
 for tool in git python3 sh sed awk grep dirname mkdir rmdir; do
     if command -v "$tool" >/dev/null 2>&1; then

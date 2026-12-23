@@ -33,6 +33,7 @@
     "scripts/adopt.sh": "merge",
     "scripts/cleanup.sh": "merge",
     "scripts/doctor.sh": "merge",
+    "scripts/install.sh": "merge",
     "scripts/project.sh": "merge",
     "scripts/setup.sh": "merge",
     "scripts/template-check.sh": "merge",
