@@ -2,7 +2,7 @@
 
 テンプレート元では Settings → General で Template repository を有効にする。新しいプロジェクトは Use this template から作成し、用途に合わせて公開範囲を選ぶ。
 
-最初に [開発環境](ENVIRONMENT.md) を確認し、`sh scripts/doctor.sh` を実行する。
+最初に [開発環境](ENVIRONMENT.md) を確認する。信頼できる作業ツリーで `sh scripts/setup.sh` を実行して依存を準備する。検査のみなら `sh scripts/doctor.sh` を使う。
 
 ## 人が行うこと
 

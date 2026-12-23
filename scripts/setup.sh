@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
-cd "$(dirname "$0")/.."
+case "$0" in */*) cd "${0%/*}/.." ;; *) exit 2 ;; esac
+sh scripts/install.sh
 sh scripts/doctor.sh
 git status --short --branch
 sh scripts/project.sh status
@@ -10,4 +11,3 @@ if [ -L .paseo ] || [ -L .paseo/tmp ]; then
     exit 1
 fi
 mkdir -p .paseo/tmp
-# 派生先で必要な依存準備は、再実行できる形でここに追加する。
