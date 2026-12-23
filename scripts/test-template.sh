@@ -16,15 +16,15 @@ echo 'local' > "$tmp/legacy/AGENTS.md"
 ln -s README.md "$tmp/legacy/paseo.json"
 sh "$src/scripts/adopt.sh" "$tmp/legacy" > "$tmp/plan"
 sh "$src/scripts/adopt.sh" "$tmp/legacy" --compact > "$tmp/short"
-grep -Fx "MERGE AGENTS.md" "$tmp/short"
-grep -Fx "CONFLICT paseo.json" "$tmp/short"
+grep -Fxq "MERGE AGENTS.md" "$tmp/short"
+grep -Fxq "CONFLICT paseo.json" "$tmp/short"
 grep -q "^省略件数 " "$tmp/short"
 if grep -Eq "^(KEEP|SKIP) " "$tmp/short"; then exit 1; fi
-grep -Fx 'MERGE AGENTS.md' "$tmp/plan"
-grep -Fx 'KEEP README.md' "$tmp/plan"
-grep -Fx 'ADD scripts/project.sh' "$tmp/plan"
-grep -Fx 'CONFLICT paseo.json' "$tmp/plan"
-grep -Fx 'SKIP .github/dependabot.yml' "$tmp/plan"
+grep -Fxq 'MERGE AGENTS.md' "$tmp/plan"
+grep -Fxq 'KEEP README.md' "$tmp/plan"
+grep -Fxq 'ADD scripts/project.sh' "$tmp/plan"
+grep -Fxq 'CONFLICT paseo.json' "$tmp/plan"
+grep -Fxq 'SKIP .github/dependabot.yml' "$tmp/plan"
 test "$(cat "$tmp/legacy/AGENTS.md")" = local
 test ! -e "$tmp/legacy/scripts"
 if sh "$src/scripts/upgrade.sh" "$dst" 2>/dev/null; then exit 1; fi
@@ -55,18 +55,18 @@ test "$result" = 2
 result=0
 sh "$src/scripts/upgrade.sh" "$dst" --compact > "$tmp/short" || result=$?
 test "$result" = 2
-grep -Fx "CONFLICT AGENTS.md" "$tmp/short"
-grep -Fx "UPDATE .gitignore" "$tmp/short"
+grep -Fxq "CONFLICT AGENTS.md" "$tmp/short"
+grep -Fxq "UPDATE .gitignore" "$tmp/short"
 if grep -Eq "^(KEEP|SKIP) " "$tmp/short"; then exit 1; fi
-grep -Fx 'CONFLICT AGENTS.md' "$tmp/plan"
-grep -Fx 'MERGE docs/SETUP.md' "$tmp/plan"
-grep -Fx 'KEEP README.md' "$tmp/plan"
-grep -Fx 'UPDATE .gitignore' "$tmp/plan"
+grep -Fxq 'CONFLICT AGENTS.md' "$tmp/plan"
+grep -Fxq 'MERGE docs/SETUP.md' "$tmp/plan"
+grep -Fxq 'KEEP README.md' "$tmp/plan"
+grep -Fxq 'UPDATE .gitignore' "$tmp/plan"
 git -C "$dst" diff --binary > "$tmp/after"
 cmp "$tmp/before" "$tmp/after"
 cp "$src/AGENTS.md" "$dst/AGENTS.md"
 sh "$src/scripts/upgrade.sh" "$dst" > "$tmp/plan"
-grep -Fx 'KEEP AGENTS.md' "$tmp/plan"
+grep -Fxq 'KEEP AGENTS.md' "$tmp/plan"
 rm "$dst/paseo.json"
 if sh "$dst/scripts/template-check.sh" 2>/dev/null; then exit 1; fi
 python3 - "$dst" <<'PY'
@@ -124,7 +124,7 @@ TEST
     sh scripts/project.sh check > "$tmp/full" 2>"$tmp/err"
     sh scripts/project.sh check --compact > "$tmp/short" 2>"$tmp/short-err"
     cmp "$tmp/err" "$tmp/short-err"
-    grep -Fx END "$tmp/short"
+    grep -Fxq END "$tmp/short"
     if grep -Fx BEGIN "$tmp/short"; then exit 1; fi
     result=0
     TEST_EXIT=17 sh scripts/project.sh check --compact > "$tmp/failed" 2>"$tmp/fail-err" || result=$?

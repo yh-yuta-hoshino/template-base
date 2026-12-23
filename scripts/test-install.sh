@@ -18,7 +18,7 @@ cat > "$bin/apt-get" <<'STUB'
 set -eu
 echo "$*" >> "$LOG"
 case "$*" in
-    update) exit 0 ;;
+    '-q update') exit 0 ;;
     *python3) [ "${NO_CHANGE:-0}" = 1 ] || "$REAL_LN" -s "$REAL_PYTHON" "$PATH/python3" ;;
     *) exit 1 ;;
 esac
@@ -38,7 +38,7 @@ cmp "$tmp/before" "$LOG"
 rm "$bin/python3"
 mv "$bin/apt-get" "$bin/apk"
 FAKE_UID=0 run_setup
-grep -Fx 'add --no-cache python3' "$LOG"
+grep -Fxq -- '-q add --no-cache python3' "$LOG"
 cat >scripts/dependencies.sh <<'HOOK'
 set -eu
 case "$1" in

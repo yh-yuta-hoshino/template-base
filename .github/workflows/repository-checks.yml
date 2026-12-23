@@ -73,7 +73,7 @@ jobs:
         run: sh scripts/template-check.sh
       # 派生先で必要なランタイムや依存関係はこの直前に準備する。
       - name: プロジェクトの全体検査
-        run: sh scripts/project.sh ci
+        run: sh scripts/project.sh ci --compact
       - name: テンプレート本体の回帰検査
         if: hashFiles('scripts/test-template.sh') != '' && hashFiles('scripts/test-install.sh') != ''
         run: |

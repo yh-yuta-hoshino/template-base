@@ -10,7 +10,7 @@
     "template-check": { "command": "sh scripts/template-check.sh" },
     "template-source": { "command": "python3 scripts/template.py source-url" },
     "project-status": { "command": "sh scripts/project.sh status" },
-    "verify": { "command": "sh scripts/project.sh verify" },
+    "verify": { "command": "sh scripts/project.sh verify --compact" },
     "status": { "command": "git status --short --branch" },
     "branches": { "command": "git --no-pager branch -avv" },
     "worktrees": { "command": "git worktree list" },

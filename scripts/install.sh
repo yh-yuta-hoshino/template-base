@@ -52,9 +52,9 @@ system_install() {
     }
     case "$manager" in
         apt-get)
-            privileged apt-get update
-            privileged apt-get install -y --no-install-recommends --no-remove "$@" ;;
-        apk) privileged apk add --no-cache "$@" ;;
+            privileged apt-get -q update
+            privileged apt-get -q install -y --no-install-recommends --no-remove "$@" ;;
+        apk) privileged apk -q add --no-cache "$@" ;;
     esac
 }
 
@@ -79,7 +79,7 @@ if [ -s scripts/requirements.txt ]; then
         python3 -m venv "$envdir"
     fi
     "$envdir/bin/python" -c 'import sys; sys.exit(sys.prefix == sys.base_prefix or sys.version_info < (3,9))'
-    "$envdir/bin/python" -m pip --disable-pip-version-check --no-input --require-virtualenv install -r scripts/requirements.txt
+    "$envdir/bin/python" -m pip --disable-pip-version-check --no-input --require-virtualenv install --quiet --progress-bar off -r scripts/requirements.txt
 fi
 if [ -f scripts/dependencies.sh ]; then
     sh scripts/dependencies.sh install
