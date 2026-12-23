@@ -1,5 +1,5 @@
 <!-- PR は任意。タイトル例「fix(parser): 空入力での例外を防ぐ」。
-Conventional Commits に従い、接頭辞とフッター以外は日本語で書く。 -->
+Conventional Commits に従う。 -->
 
 ## 変更内容と理由
 

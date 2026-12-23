@@ -37,8 +37,7 @@ jobs:
           )
 
           def valid(title):
-              match = pattern.fullmatch(title)
-              return bool(match and re.search(r'[ぁ-ゖァ-ヺ一-鿿]', match[2]))
+              return pattern.fullmatch(title) is not None
 
           failures = []
           if os.environ['GITHUB_EVENT_NAME'] == 'pull_request' and not valid(os.environ['TITLE']):
@@ -60,7 +59,7 @@ jobs:
                   if not valid(subject):
                       failures.append('コミット ' + sha[:12])
           for label in failures:
-              print(f'::error::{label} を「fix(parser): 空入力での例外を防ぐ」のように日本語で記述してください。')
+              print(f'::error::{label} は「type(scope): 要約」の形式で記述してください。scope は省略できます。')
           raise SystemExit(bool(failures))
           PYTHON
       - name: Check whitespace introduced by the PR

@@ -8,7 +8,7 @@
 
 ## コミットと PR の記述規約
 
-コミットメッセージと PR は [Conventional Commits 1.0.0](https://www.conventionalcommits.org/ja/v1.0.0/) に従う。接頭辞（`type`、任意の `(scope)` と `!`、末尾の `: `）とフッターを除き、コミット件名・PR タイトルの要約と双方の本文は必ず日本語で書く。
+コミットメッセージと PR は [Conventional Commits 1.0.0](https://www.conventionalcommits.org/ja/v1.0.0/) に従う。要約と本文の言語は指定しません。
 
 コミットの先頭行と PR タイトルには `type(scope): 要約` を使います。scope は変更対象を表します。
 コロンの後に半角スペースを一つ入れ、変更結果を短く説明してください。本文は件名から空行で区切り、背景や理由を書きます。PR 本文にはテンプレートの各項目を記入してください。
