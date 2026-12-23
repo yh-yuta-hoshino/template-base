@@ -4,6 +4,7 @@
   },
   "scripts": {
     "template-check": { "command": "sh scripts/template-check.sh" },
+    "template-source": { "command": "python3 scripts/template.py source-url" },
     "project-status": { "command": "sh scripts/project.sh status" },
     "verify": { "command": "sh scripts/project.sh verify" },
     "status": { "command": "git status --short --branch" },

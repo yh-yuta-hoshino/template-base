@@ -58,3 +58,25 @@ sh "$src/scripts/upgrade.sh" "$dst" > "$tmp/plan"
 grep -Fx 'KEEP AGENTS.md' "$tmp/plan"
 rm "$dst/paseo.json"
 if sh "$dst/scripts/template-check.sh" 2>/dev/null; then exit 1; fi
+python3 - "$dst" <<'PY'
+import json
+import subprocess
+import sys
+from pathlib import Path
+root = Path(sys.argv[1])
+state = root / ".template/state.json"
+data = json.loads(state.read_text())
+data.pop("sourceUrl", None)
+for url in [None, "", "file:///tmp/test", "https://user:secret@example.org/a/b",
+            "https://example.org/a/b?token=secret", "https://example.org/../b",
+            "https://example.org/a/b.git", "git@example.org:a/b.git", "ssh://git@example.org:2222/a/b"]:
+    if url is not None:
+        data["sourceUrl"] = url
+    state.write_text(json.dumps(data))
+    result = subprocess.run([sys.executable, "scripts/template.py", "source-url"],
+                            cwd=root, capture_output=True, text=True)
+    if url in ("https://example.org/a/b.git", "git@example.org:a/b.git", "ssh://git@example.org:2222/a/b"):
+        assert result.returncode == 0 and result.stdout.strip() == url
+    else:
+        assert result.returncode != 0 and not result.stdout and "secret" not in result.stderr
+PY

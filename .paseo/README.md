@@ -12,6 +12,7 @@ Paseo を実行するホストまたはコンテナに Git、Python 3.9 以上�
 | Scripts | 確認できること |
 | --- | --- |
 | template-check | テンプレートの必須ファイル、導入記録、Paseo の設定 |
+| template-source | テンプレート元の URL |
 | project-status | 初期化の進行状態 |
 | verify | 初期化の完了条件とプロジェクトのテスト |
 | status | 現在のブランチ、変更、未追跡ファイル |
