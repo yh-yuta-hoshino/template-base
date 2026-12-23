@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "templateVersion": "1.4.0",
+  "templateVersion": "1.4.1",
   "files": {
     ".editorconfig": "optional",
     ".gitattributes": "optional",
