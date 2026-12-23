@@ -1,8 +1,12 @@
 {
   "worktree": {
-    "setup": "sh .paseo/setup.sh"
+    "setup": "sh .paseo/setup.sh",
+    "teardown": "sh scripts/cleanup.sh"
   },
   "scripts": {
+    "doctor": { "command": "sh scripts/doctor.sh" },
+    "setup": { "command": "sh .paseo/setup.sh" },
+    "cleanup": { "command": "sh scripts/cleanup.sh" },
     "template-check": { "command": "sh scripts/template-check.sh" },
     "template-source": { "command": "python3 scripts/template.py source-url" },
     "project-status": { "command": "sh scripts/project.sh status" },

@@ -138,7 +138,7 @@ def check(args):
     if states[0] == "開発中":
         require(local(ROOT, "scripts/test.sh"), "scripts/test.sh が必要です")
     scripts = json.loads(local(ROOT, "paseo.json"))["scripts"]
-    for name in ("check", "verify", "project-status", "template-check"):
+    for name in ("check", "verify", "project-status", "template-check", "doctor", "setup", "cleanup"):
         require(scripts.get(name, {}).get("command"), "Paseo の項目が不足: " + name)
     print("管理設定と必須ファイルを確認しました。状態:", states[0])
 

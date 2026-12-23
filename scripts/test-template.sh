@@ -80,3 +80,22 @@ for url in [None, "", "file:///tmp/test", "https://user:secret@example.org/a/b",
     else:
         assert result.returncode != 0 and not result.stdout and "secret" not in result.stderr
 PY
+
+# セットアップと終了処理は再実行でき、他のファイルを巻き込まない。
+(
+    cd "$src"
+    sh .paseo/setup.sh
+    sh .paseo/setup.sh
+    test -d .paseo/tmp
+    echo keep > .paseo/tmp/.keep
+    sh scripts/cleanup.sh
+    test "$(cat .paseo/tmp/.keep)" = keep
+    rm .paseo/tmp/.keep
+    sh scripts/cleanup.sh
+    sh scripts/cleanup.sh
+    test ! -e .paseo/tmp
+    ln -s "$tmp/legacy" .paseo/tmp
+    if sh scripts/cleanup.sh; then exit 1; fi
+    if sh scripts/setup.sh; then exit 1; fi
+    test -f "$tmp/legacy/README.md"
+)

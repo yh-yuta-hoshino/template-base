@@ -7,3 +7,6 @@ Desktop.ini
 .env.*
 !.env.example
 !.env.*.example
+
+# 作業ツリー固有の一時領域
+/.paseo/tmp/
