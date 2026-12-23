@@ -155,3 +155,11 @@ TEST
     echo '# empty' >scripts/test-local.sh
     if sh scripts/project.sh check; then exit 1; fi
 )
+
+# PR にはマージ・取り消しコミットの例外を適用しない。
+for title in 'fix: 入力を検証する' 'feat(api)!: 旧形式を廃止する' 'ci: Bump actions/checkout'; do
+    python3 scripts/pr_title.py "$title"
+done
+for title in '接頭辞なし' 'Merge branch main' 'Revert "fix: test"' 'fix: ' 'fix:missing space'; do
+    if python3 scripts/pr_title.py "$title" 2>/dev/null; then exit 1; fi
+done

@@ -26,18 +26,12 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          python3 - <<'PYTHON'
+          python3 -B - <<'PYTHON'
           import os
           import re
           import subprocess
 
-          pattern = re.compile(
-              r'(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)'
-              r'(?:\([^()\s]+\))?!?: (\S.*)'
-          )
-
-          def valid(title):
-              return pattern.fullmatch(title) is not None
+          from scripts.pr_title import valid
 
           failures = []
           if os.environ['GITHUB_EVENT_NAME'] == 'pull_request' and not valid(os.environ['TITLE']):

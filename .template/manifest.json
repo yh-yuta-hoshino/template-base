@@ -36,6 +36,7 @@
     "scripts/cleanup.sh": "merge",
     "scripts/doctor.sh": "merge",
     "scripts/install.sh": "merge",
+    "scripts/pr_title.py": "merge",
     "scripts/project.sh": "merge",
     "scripts/setup.sh": "merge",
     "scripts/template-check.sh": "merge",
