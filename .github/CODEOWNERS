@@ -1,0 +1,4 @@
+# 既定の担当者を先に、個別の担当者を後に記載します。最後に一致した行が適用されます。
+# *                @OWNER/maintainers
+# /.github/        @OWNER/maintainers @OWNER/automation
+# /docs/           @OWNER/docs

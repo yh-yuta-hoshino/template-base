@@ -1,0 +1,30 @@
+name: 機能提案
+description: 利用者の課題と解決案を共有します
+body:
+- type: markdown
+  attributes:
+    value: 機密情報を除いてください。脆弱性は SECURITY.md の手順で非公開報告してください。
+- type: textarea
+  id: field-1
+  attributes:
+    label: 誰が何に困っているか
+  validations:
+    required: true
+- type: textarea
+  id: field-2
+  attributes:
+    label: 提案する動作
+  validations:
+    required: true
+- type: textarea
+  id: field-3
+  attributes:
+    label: 完了条件
+  validations:
+    required: true
+- type: textarea
+  id: field-4
+  attributes:
+    label: 代替案と影響範囲
+  validations:
+    required: false

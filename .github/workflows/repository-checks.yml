@@ -1,0 +1,61 @@
+name: Repository checks
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: PR タイトルとコミット件名を検査
+        if: github.event_name == 'pull_request'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 - <<'PYTHON'
+          import os
+          import re
+          import subprocess
+
+          pattern = re.compile(
+              r'(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)'
+              r'(?:\([^()\s]+\))?!?: (\S.*)'
+          )
+
+          def valid(title):
+              match = pattern.fullmatch(title)
+              return bool(match and re.search(r'[ぁ-ゖァ-ヺ一-鿿]', match[2]))
+
+          failures = []
+          if not valid(os.environ['TITLE']):
+              failures.append('PR タイトル')
+          revision = os.environ['BASE'] + '..' + os.environ['HEAD_SHA']
+          log = subprocess.check_output(
+              ['git', 'log', '-z', '--format=%H %s', revision]
+          ).decode('utf-8', errors='replace')
+          for entry in log.rstrip('\0').split('\0'):
+              if entry:
+                  sha, subject = entry.split(' ', 1)
+                  if not valid(subject):
+                      failures.append('コミット ' + sha[:12])
+          for label in failures:
+              print(f'::error::{label} を「fix(parser): 空入力での例外を防ぐ」のように日本語で記述してください。')
+          raise SystemExit(bool(failures))
+          PYTHON
+      - name: Check whitespace introduced by the PR
+        if: github.event_name == 'pull_request'
+        run: git diff --check HEAD^1 HEAD
+      - name: Parse GitHub YAML
+        run: |
+          ruby -ryaml -e 'Dir[".github/**/*.{yml,yaml}"].each { |path| YAML.parse_stream(File.read(path), filename: path) }'

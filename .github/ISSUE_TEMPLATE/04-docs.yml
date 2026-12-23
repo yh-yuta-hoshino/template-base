@@ -1,0 +1,24 @@
+name: 文書の改善
+description: 不足や誤記を報告します
+body:
+- type: markdown
+  attributes:
+    value: 機密情報を除いてください。脆弱性は SECURITY.md の手順で非公開報告してください。
+- type: textarea
+  id: field-1
+  attributes:
+    label: 対象ページと該当箇所
+  validations:
+    required: true
+- type: textarea
+  id: field-2
+  attributes:
+    label: 問題点
+  validations:
+    required: true
+- type: textarea
+  id: field-3
+  attributes:
+    label: 修正案
+  validations:
+    required: false
