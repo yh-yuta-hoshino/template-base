@@ -1,0 +1,60 @@
+#!/bin/sh
+# テンプレート元で実行する。テスト用リポジトリだけを変更する。
+set -eu
+cd "$(dirname "$0")/.."
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+export GIT_AUTHOR_NAME=Test GIT_AUTHOR_EMAIL=test@example.org
+export GIT_COMMITTER_NAME=Test GIT_COMMITTER_EMAIL=test@example.org
+git clone -q --no-local . "$tmp/source"
+git clone -q --no-local . "$tmp/project"
+src=$tmp/source
+dst=$tmp/project
+git init -q "$tmp/legacy"
+echo '# Existing' > "$tmp/legacy/README.md"
+echo 'local' > "$tmp/legacy/AGENTS.md"
+ln -s README.md "$tmp/legacy/paseo.json"
+sh "$src/scripts/adopt.sh" "$tmp/legacy" > "$tmp/plan"
+grep -Fx 'MERGE AGENTS.md' "$tmp/plan"
+grep -Fx 'KEEP README.md' "$tmp/plan"
+grep -Fx 'ADD scripts/project.sh' "$tmp/plan"
+grep -Fx 'CONFLICT paseo.json' "$tmp/plan"
+grep -Fx 'SKIP .github/dependabot.yml' "$tmp/plan"
+test "$(cat "$tmp/legacy/AGENTS.md")" = local
+test ! -e "$tmp/legacy/scripts"
+if sh "$src/scripts/upgrade.sh" "$dst" 2>/dev/null; then exit 1; fi
+python3 - "$dst" "$(git rev-parse HEAD)" <<'PY'
+import json, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+record = root / ".template/state.json"
+data = json.loads(record.read_text())
+data.update(sourceCommit=sys.argv[2], installationMode="adoption")
+record.write_text(json.dumps(data))
+project = root / "docs/PROJECT.md"
+project.write_text(project.read_text().replace("状態: 未着手", "状態: 移行中"))
+PY
+sh "$dst/scripts/template-check.sh"
+echo 'local' >> "$dst/AGENTS.md"
+echo 'local' >> "$dst/README.md"
+echo 'local' >> "$dst/docs/SETUP.md"
+echo 'remote' >> "$src/AGENTS.md"
+echo 'remote' >> "$src/README.md"
+echo 'remote' >> "$src/.gitignore"
+sed -i '1i remote' "$src/docs/SETUP.md"
+git -C "$src" commit -qam 'docs: テスト用の変更を作成する'
+git -C "$dst" diff --binary > "$tmp/before"
+result=0
+sh "$src/scripts/upgrade.sh" "$dst" > "$tmp/plan" || result=$?
+test "$result" = 2
+grep -Fx 'CONFLICT AGENTS.md' "$tmp/plan"
+grep -Fx 'MERGE docs/SETUP.md' "$tmp/plan"
+grep -Fx 'KEEP README.md' "$tmp/plan"
+grep -Fx 'UPDATE .gitignore' "$tmp/plan"
+git -C "$dst" diff --binary > "$tmp/after"
+cmp "$tmp/before" "$tmp/after"
+cp "$src/AGENTS.md" "$dst/AGENTS.md"
+sh "$src/scripts/upgrade.sh" "$dst" > "$tmp/plan"
+grep -Fx 'KEEP AGENTS.md' "$tmp/plan"
+rm "$dst/paseo.json"
+if sh "$dst/scripts/template-check.sh" 2>/dev/null; then exit 1; fi

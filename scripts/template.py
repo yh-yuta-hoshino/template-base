@@ -1,0 +1,190 @@
+"""テンプレートの比較と検査。対象リポジトリには書き込まない。"""
+import argparse
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MANIFEST = ".template/manifest.json"
+STATE = ".template/state.json"
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def git(root, *args):
+    return subprocess.check_output(["git", "-C", str(root), *args])
+
+
+def manifest(data):
+    obj = json.loads(data)
+    require(obj["schema"] == 1 and re.fullmatch(r"\d+\.\d+\.\d+", obj["templateVersion"]),
+            "管理設定の形式または版が不正です")
+    for name, policy in obj["files"].items():
+        require(re.fullmatch(r"[A-Za-z0-9_./-]+", name)
+                and not set(name.split("/")) & {"", ".", "..", ".git"}
+                and policy in ("merge", "optional", "local"), "管理対象が不正です")
+    for name in (MANIFEST, STATE, "AGENTS.md", "docs/PROJECT.md", "scripts/project.sh"):
+        require(name in obj["files"], "管理対象に不足: " + name)
+    return obj
+
+
+def target_root(path):
+    root = Path(path).resolve(strict=True)
+    require(Path(git(root, "rev-parse", "--show-toplevel").decode().strip()).resolve() == root,
+            "対象リポジトリのルートを指定してください")
+    return root
+
+
+def local(root, name):
+    path = root
+    for item in name.split("/"):
+        path = path / item
+        require(not path.is_symlink(), "シンボリックリンクを確認: " + name)
+        if not path.exists():
+            return None
+        if path != root / name:
+            require(path.is_dir(), "親パスがディレクトリではありません: " + name)
+    require(path.is_file(), "通常ファイルではありません: " + name)
+    return path.read_bytes()
+
+
+def source(root):
+    require(not git(root, "status", "--porcelain"), "変更のないテンプレートを指定してください")
+    rev = git(root, "rev-parse", "HEAD").decode().strip()
+    config = manifest(git(root, "show", rev + ":" + MANIFEST))
+    print("templateVersion:", config["templateVersion"], "sourceCommit:", rev)
+    return rev, config
+
+
+def adopt(args):
+    target = target_root(args.target)
+    require(target != ROOT, "テンプレート自身には導入できません")
+    rev, config = source(ROOT)
+    for name, policy in config["files"].items():
+        try:
+            current = local(target, name)
+        except ValueError:
+            print("CONFLICT", name)
+            continue
+        incoming = git(ROOT, "show", rev + ":" + name)
+        if current is None:
+            action = "SKIP" if policy == "optional" else "ADD"
+        elif current == incoming or policy == "local":
+            action = "KEEP"
+        else:
+            action = "MERGE"
+        print(action, name)
+
+
+def installation(root, config):
+    data = json.loads(local(root, STATE))
+    require(data["templateVersion"] == config["templateVersion"], "導入版と管理設定が不一致です")
+    require(data["installationMode"] in ("bootstrap", "adoption"), "導入方法が不正です")
+    rev = data["sourceCommit"]
+    if rev is None:
+        require(data["installationMode"] == "bootstrap", "既存への導入元が未記録です")
+        print("注意: 導入元が未確定のため三者比較はできません")
+    else:
+        require(re.fullmatch(r"[0-9a-f]{40}(?:[0-9a-f]{24})?", rev), "導入元の ID が不正です")
+    return data
+
+
+def check(args):
+    config = manifest(local(ROOT, MANIFEST))
+    missing = [name for name, policy in config["files"].items()
+               if policy != "optional" and not local(ROOT, name)]
+    require(not missing, "不足または空: " + ", ".join(missing))
+    data = installation(ROOT, config)
+    text = local(ROOT, "docs/PROJECT.md").decode()
+    states = re.findall(r"^状態: (.*)$", text, re.M)
+    require(len(states) == 1 and states[0] in ("未着手", "初期化中", "移行中", "開発中"),
+            "開発状態が不正です")
+    if states[0] == "移行中":
+        require(data["installationMode"] == "adoption", "移行中は adoption を記録してください")
+    if states[0] == "開発中":
+        require(local(ROOT, "scripts/test.sh"), "scripts/test.sh が必要です")
+    scripts = json.loads(local(ROOT, "paseo.json"))["scripts"]
+    for name in ("check", "verify", "project-status", "template-check"):
+        require(scripts.get(name, {}).get("command"), "Paseo の項目が不足: " + name)
+    print("管理設定と必須ファイルを確認しました。状態:", states[0])
+
+
+def upgrade(args):
+    from tempfile import TemporaryDirectory
+
+    target = target_root(args.target)
+    require(target != ROOT, "派生先を指定してください")
+    head, new = source(ROOT)
+    installed = manifest(local(target, MANIFEST))
+    record = installation(target, installed)
+    base = record["sourceCommit"]
+    require(base, "先にテンプレート元の導入コミットを特定してください")
+    require(subprocess.call(["git", "-C", str(ROOT), "merge-base", "--is-ancestor",
+                             base, head]) == 0, "導入元を含む履歴を取得し、更新方向を確認してください")
+    old = manifest(git(ROOT, "show", base + ":" + MANIFEST))
+    require(old["templateVersion"] == record["templateVersion"], "導入元の版と記録が不一致です")
+    conflicts = False
+    for name in sorted(old["files"].keys() | new["files"].keys()):
+        try:
+            current = local(target, name)
+        except ValueError:
+            print("CONFLICT", name)
+            conflicts = True
+            continue
+        policy = new["files"].get(name)
+        if policy is None:
+            print("REVIEW-REMOVED", name)
+            continue
+        if policy == "local":
+            print("KEEP" if current else "REVIEW-LOCAL", name)
+            continue
+        incoming = git(ROOT, "show", head + ":" + name)
+        before = git(ROOT, "show", base + ":" + name) if name in old["files"] else None
+        if current == incoming:
+            action = "KEEP"
+        elif current is None:
+            action = "SKIP" if policy == "optional" else ("ADD" if before is None else "REVIEW-MISSING")
+        elif old["files"].get(name) in (None, "local"):
+            action = "MERGE"
+        elif current == before:
+            action = "UPDATE"
+        elif incoming == before:
+            action = "KEEP"
+        else:
+            with TemporaryDirectory() as tmp:
+                files = [Path(tmp) / k for k in ("local", "base", "new")]
+                for path, content in zip(files, (current, before, incoming)):
+                    path.write_bytes(content)
+                result = subprocess.run(["git", "merge-file", "-p", *files], stdout=subprocess.PIPE)
+                action = "MERGE" if result.returncode == 0 else "CONFLICT"
+        if action == "CONFLICT":
+            conflicts = True
+        print(action, name)
+    if conflicts:
+        sys.exit(2)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(required=True)
+    cmd = commands.add_parser("adopt")
+    cmd.add_argument("target")
+    cmd.set_defaults(run=adopt)
+    commands.add_parser("check").set_defaults(run=check)
+    cmd = commands.add_parser("upgrade")
+    cmd.add_argument("target")
+    cmd.set_defaults(run=upgrade)
+    args = parser.parse_args()
+    args.run(args)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.CalledProcessError) as error:
+        sys.exit("検査失敗: " + str(error))

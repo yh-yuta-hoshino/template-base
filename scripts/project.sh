@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 fail() { printf '%s\n' "$1" >&2; exit 1; }
 state=$(sed -n 's/^状態: //p' docs/PROJECT.md)
 case "$state" in
-  未着手|初期化中|開発中) ;;
+  未着手|初期化中|移行中|開発中) ;;
   *) fail 'docs/PROJECT.md の状態行を一つだけ指定してください。' ;;
 esac
 printf '状態: %s\n' "$state"

@@ -68,6 +68,8 @@ jobs:
       - name: Parse GitHub YAML
         run: |
           ruby -ryaml -e 'Dir[".github/**/*.{yml,yaml}"].each { |path| YAML.parse_stream(File.read(path), filename: path) }'
+      - name: テンプレートの構成を確認
+        run: sh scripts/template-check.sh
       # 派生先で必要なランタイムや依存関係はこの直前に準備する。
       - name: 初期化状態とプロジェクトのテストを確認
         run: sh scripts/project.sh check

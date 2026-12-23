@@ -4,6 +4,8 @@
 個人開発の規約は [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md) を参照する。
 
 ## 最初に読むもの
+導入済みテンプレートの更新依頼では、更新先の [更新手順](docs/UPGRADE.md) を使用する。派生先で動作中の機能を保持する。
+機能が既にあるリポジトリへの導入依頼、または移行中の場合は [既存への導入](docs/ADOPTION.md) を優先し、新規初期化を実行しない。
 
 作業開始時に `sh scripts/project.sh status` で状態を確認する。
 

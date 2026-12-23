@@ -3,6 +3,7 @@
     "setup": "sh .paseo/setup.sh"
   },
   "scripts": {
+    "template-check": { "command": "sh scripts/template-check.sh" },
     "project-status": { "command": "sh scripts/project.sh status" },
     "verify": { "command": "sh scripts/project.sh verify" },
     "status": { "command": "git status --short --branch" },
