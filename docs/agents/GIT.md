@@ -1,7 +1,7 @@
 # Git 操作
 
 - 実装・初期化・導入・更新は検証済みの段階ごとに現ブランチへ自動コミット。調査のみ・パッチ提出のみ・コミット不要なら実行しない。push、PR 作成、マージ、公開、履歴変更、強制 push には個別の明示指示が必要。
-- コミットと PR は Conventional Commits。接頭辞とフッター以外の要約・本文は日本語。例は `fix(parser): 空入力を扱う`。Git 生成の `Revert "元の件名"` はコミットのみ原文可。必要時に [規約](../../.github/CONTRIBUTING.md) を参照。
+- コミットと PR は Conventional Commits。接頭辞とフッター以外の要約・本文は日本語。例は `fix(parser): 空入力を扱う`。親が複数あるマージコミットの自動件名は保持する。Git 生成の `Revert "元の件名"` はコミットのみ原文可。必要時に [規約](../../.github/CONTRIBUTING.md) を参照。
 - ブランチ作成時は `type/short-description`。PR は [様式](../../.github/pull_request_template.md) に変更理由・検証結果を書く。Issue・ブランチ・PR・他者承認は任意。
 
 ## 段階ごとに繰り返す

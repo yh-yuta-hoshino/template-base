@@ -51,7 +51,7 @@ jobs:
               else:
                   subprocess.run(['git', 'diff', '--check', base, head], check=True)
           log = subprocess.check_output(
-              ['git', 'log', '-z', '--format=%H %s', revision]
+              ['git', 'log', '--no-merges', '-z', '--format=%H %s', revision]
           ).decode('utf-8', errors='replace')
           for entry in log.rstrip('\0').split('\0'):
               if entry:
