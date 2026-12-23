@@ -3,6 +3,8 @@
     "setup": "sh .paseo/setup.sh"
   },
   "scripts": {
+    "project-status": { "command": "sh scripts/project.sh status" },
+    "verify": { "command": "sh scripts/project.sh verify" },
     "status": { "command": "git status --short --branch" },
     "branches": { "command": "git --no-pager branch -avv" },
     "worktrees": { "command": "git worktree list" },
