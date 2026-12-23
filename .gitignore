@@ -10,3 +10,6 @@ Desktop.ini
 
 # 作業ツリー固有の一時領域
 /.paseo/tmp/
+
+# リポジトリの依存環境
+/.venv-template/

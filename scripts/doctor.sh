@@ -29,4 +29,21 @@ fi
 for tool in gh ruby; do
     command -v "$tool" >/dev/null 2>&1 || printf '任意ツール未検出: %s\n' "$tool"
 done
+case "${1:-all}" in
+    --system) exit "$failed" ;;
+    all) ;;
+    *) echo '使い方: sh scripts/doctor.sh [--system]' >&2; exit 2 ;;
+esac
+if [ -s scripts/requirements.txt ]; then
+    py=.venv-template/bin/python
+    if [ -L .venv-template ] || [ ! -x "$py" ] ||
+       ! "$py" -c 'import sys; sys.exit(sys.prefix == sys.base_prefix or sys.version_info < (3,9))' ||
+       ! "$py" -m pip --disable-pip-version-check check; then
+        echo 'Python 仮想環境の準備が必要です。' >&2
+        failed=1
+    fi
+fi
+if [ -f scripts/dependencies.sh ]; then
+    sh scripts/dependencies.sh check || failed=1
+fi
 exit "$failed"

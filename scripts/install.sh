@@ -59,7 +59,28 @@ system_install() {
 }
 
 need_venv=0
-if ! sh scripts/doctor.sh >/dev/null 2>&1; then
+if ! sh scripts/doctor.sh --system >/dev/null 2>&1; then
     system_install
-    sh scripts/doctor.sh
+    sh scripts/doctor.sh --system
+fi
+
+# 派生先が明示した依存だけを作業ツリー内に導入する。
+if [ -s scripts/requirements.txt ]; then
+    envdir=.venv-template
+    if [ -L "$envdir" ] || { [ -e "$envdir" ] && [ ! -f "$envdir/pyvenv.cfg" ]; }; then
+        echo "$envdir は既存の別用途のパスです。上書きしません。" >&2
+        exit 1
+    fi
+    if [ ! -x "$envdir/bin/python" ] || ! "$envdir/bin/python" -m pip --version >/dev/null 2>&1; then
+        if ! python3 -c 'import venv, ensurepip' 2>/dev/null; then
+            need_venv=1
+            system_install
+        fi
+        python3 -m venv "$envdir"
+    fi
+    "$envdir/bin/python" -c 'import sys; sys.exit(sys.prefix == sys.base_prefix or sys.version_info < (3,9))'
+    "$envdir/bin/python" -m pip --disable-pip-version-check --no-input --require-virtualenv install -r scripts/requirements.txt
+fi
+if [ -f scripts/dependencies.sh ]; then
+    sh scripts/dependencies.sh install
 fi
