@@ -161,6 +161,43 @@ def check_skills(config):
                 require(ROOT in dest.parents and dest.is_file(), "参照先を確認: " + path)
 
 
+def check_paseo():
+    raw = local(ROOT, "paseo.json")
+    require(raw and len(raw) <= 262144, "paseo.json は空でない 256 KiB 以下のファイルにしてください")
+    config = json.loads(raw)
+
+    def text(value):
+        return isinstance(value, str) and value.strip()
+
+    for key in ("title", "branchName", "commitMessage", "pullRequest"):
+        require(text(config["metadataGeneration"][key]["instructions"]),
+                "Paseo の生成指示が空です: " + key)
+    for key in ("setup", "teardown"):
+        commands = config["worktree"][key]
+        if isinstance(commands, str):
+            commands = [commands]
+        require(isinstance(commands, list) and commands and all(map(text, commands)),
+                "Paseo の処理を確認: " + key)
+        for command in commands:
+            # 単純なリポジトリ内のシェル参照だけを検査し、任意のコマンドを実行しない。
+            match = re.fullmatch(r"(?:sh\s+)?(?:\./)?([\w./-]+\.sh)", command.strip())
+            if match:
+                path = match[1]
+                require(not path.startswith("/") and ".." not in path.split("/")
+                        and local(ROOT, path), "Paseo の参照先を確認: " + path)
+    scripts = config["scripts"]
+    for name in ("check", "verify", "project-status", "template-check", "doctor", "setup",
+                 "cleanup", "branch-check", "check-verbose"):
+        require(name in scripts, "Paseo の項目が不足: " + name)
+    for name, item in scripts.items():
+        require(isinstance(item, dict) and text(item.get("command"))
+                and item.get("type", "script") in ("script", "service"),
+                "Paseo のコマンドまたは種別を確認: " + name)
+        if item.get("type") == "service" and "port" in item:
+            require(type(item["port"]) is int and 1 <= item["port"] <= 65535,
+                    "Paseo のサービスのポートを確認: " + name)
+
+
 def check(args):
     config = manifest(local(ROOT, MANIFEST))
     missing = [name for name, policy in config["files"].items()
@@ -178,9 +215,7 @@ def check(args):
         require(data["installationMode"] == "adoption", "移行中は adoption を記録してください")
     if states[0] == "開発中":
         require(local(ROOT, "scripts/test.sh"), "scripts/test.sh が必要です")
-    scripts = json.loads(local(ROOT, "paseo.json"))["scripts"]
-    for name in ("check", "verify", "project-status", "template-check", "doctor", "setup", "cleanup"):
-        require(scripts.get(name, {}).get("command"), "Paseo の項目が不足: " + name)
+    check_paseo()
     print("管理設定と必須ファイルを確認しました。状態:", states[0])
 
 

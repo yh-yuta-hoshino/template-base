@@ -10,6 +10,46 @@ git clone -q --no-local . "$tmp/source"
 git clone -q --no-local . "$tmp/project"
 src=$tmp/source
 dst=$tmp/project
+# Paseo 本体なしで、別の Git 作業ツリーから登録した入口を検証する。
+git -C "$src" worktree add -q -b feat/check-paseo "$tmp/work"
+(
+    cd "$tmp/work"
+    python3 - <<'PY'
+import json
+import subprocess
+from pathlib import Path
+
+path = Path("paseo.json")
+original = path.read_bytes()
+config = json.loads(original)
+assert not any(line.strip() and not line.lstrip().startswith("#")
+               for line in Path(".worktreeinclude").read_text().splitlines())
+assert config["worktree"]["setup"] == "sh .paseo/setup.sh"
+assert config["worktree"]["teardown"] == "sh .template/scripts/cleanup.sh"
+for args in (["sh", ".paseo/setup.sh"], ["python3", ".template/scripts/branch_name.py"],
+             ["sh", ".template/scripts/cleanup.sh"]):
+    subprocess.run(args, check=True)
+    assert Path(".paseo/tmp").is_dir() == ("cleanup" not in args[-1])
+for name in ("main", "feature/a", "feat/A", "fix/a--b", "fix/a/b", "docs/"):
+    assert subprocess.run(["python3", ".template/scripts/branch_name.py", name],
+                          capture_output=True).returncode == 1
+for group, key, value in (
+    ("metadataGeneration", "branchName", {"instructions": " "}),
+    ("worktree", "setup", ["sh missing.sh"]),
+    ("worktree", "teardown", []),
+    ("scripts", "check", {"command": " "}),
+    ("scripts", "dev", {"type": "unknown", "command": "true"}),
+    ("scripts", "dev", {"type": "service", "command": "true", "port": 65536}),
+):
+    data = json.loads(original)
+    data[group][key] = value
+    path.write_text(json.dumps(data))
+    result = subprocess.run(["sh", ".template/scripts/template-check.sh"], capture_output=True)
+    assert result.returncode and b"Paseo" in result.stderr, (group, key, result)
+path.write_bytes(original)
+PY
+)
+git -C "$src" worktree remove "$tmp/work"
 git init -q "$tmp/legacy"
 echo '# Existing' > "$tmp/legacy/README.md"
 echo 'local' > "$tmp/legacy/AGENTS.md"
@@ -32,6 +72,10 @@ python3 - "$dst" "$(git rev-parse HEAD)" <<'PY'
 import json, sys
 from pathlib import Path
 root = Path(sys.argv[1])
+settings = root / "paseo.json"
+config = json.loads(settings.read_text())
+config["scripts"]["custom"] = {"type": "service", "command": "custom-server"}
+settings.write_text(json.dumps(config))
 record = root / ".template/state.json"
 data = json.loads(record.read_text())
 data.update(sourceCommit=sys.argv[2], installationMode="adoption")
@@ -67,6 +111,8 @@ cmp "$tmp/before" "$tmp/after"
 cp "$src/AGENTS.md" "$dst/AGENTS.md"
 sh "$src/.template/scripts/upgrade.sh" "$dst" > "$tmp/plan"
 grep -Fxq 'KEEP AGENTS.md' "$tmp/plan"
+grep -q custom-server "$dst/paseo.json"
+sh "$dst/.template/scripts/template-check.sh"
 rm "$dst/paseo.json"
 if sh "$dst/.template/scripts/template-check.sh" 2>/dev/null; then exit 1; fi
 python3 - "$dst" <<'PY'
