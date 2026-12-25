@@ -24,9 +24,12 @@ Paseo を実行するホストまたはコンテナに Git、Python 3.9 以上�
 | history | 現在の履歴を最大20件 |
 | changes | 未ステージ、ステージ済みの順にファイル別の変更量 |
 | check | 差分・共通構成・ローカル検査（最初の失敗で停止） |
+| check-verbose | 通常の check で失敗したときの詳細ログ |
+| branch-check | 現在の作業ブランチ名の確認（改名なし） |
+| pr-checks | 現在のブランチに対応する PR の検査状況 |
 | pr-status | GitHub 上の自分に関連する PR の状況 |
 
-`pr-status` だけは GitHub のリモートと、Paseo 実行ユーザーで認証済みの GitHub CLI が必要。認証状態は同じ環境で `gh auth status` を使って確認する。GitHub を使わない場合はこの項目を削除してよい。
+`pr-status` と `pr-checks` は GitHub のリモートと、Paseo 実行ユーザーで認証済みの GitHub CLI が必要。認証状態は同じ環境で `gh auth status` を使って確認する。GitHub を使わない場合は両項目を削除してよい。
 
 ## 派生プロジェクトでの変更
 
@@ -37,3 +40,48 @@ Paseo を実行するホストまたはコンテナに Git、Python 3.9 以上�
 [公式の worktree とスクリプトの仕様](https://paseo.sh/docs/worktrees)
 
 作業ツリー作成時に setup、ワークスペースのアーカイブ時に teardown を実行する。エージェントの会話が終了するたびに実行されるわけではない。終了処理の範囲は [開発環境](ENVIRONMENT.md) を参照する。
+
+## メタデータ生成とブランチの確認
+
+設定を含むブランチから新しい作業を始める。Paseo のプロジェクト設定で「メタデータ生成」を開き、次の4項目を確認できる。既存の作業名やコミットは書き換えない。
+
+| 生成対象 | 例 |
+| --- | --- |
+| ワークスペース名 | ログイン処理の修正 |
+| ブランチ名 | `fix/login-error` |
+| コミットメッセージ | `fix(auth): ログイン失敗時の表示を直す` |
+| プルリクエスト | 同形式のタイトルと「変更内容と理由」「確認結果」を含む本文 |
+
+[生成設定](https://paseo.sh/docs/configuration) は各項目の既定スタイルを置き換える。日本語の指定は AI の生成用で、Bot の PR を言語で制限しない。生成結果にはばらつきがあるため、新規作業時は branch-check で確認する。候補だけを確認する例は次のとおり。
+
+```sh
+python3 .template/scripts/branch_name.py fix/login-error
+```
+
+作業ブランチには PR と同じ種別と、小文字の英数字をハイフンで区切った説明を使う。既定ブランチや Bot 専用名はこの手動検査の対象外。一般の check や PR の CI はブランチ名を理由に停止しない。
+
+## 開発コマンドを追加する例
+
+Codex に「$maintain-paseo 開発コマンドを現在の構成に合わせて」と依頼できる。下記は依存導入と高速テストがあり、Vite を使う場合の scripts への追加例。コマンドが存在する項目だけを既存の scripts に統合する。
+
+```json
+{
+  "dependencies": { "command": "sh .template/scripts/install.sh" },
+  "test-local": { "command": "sh .template/scripts/project.sh check --compact" },
+  "dev": {
+    "type": "service",
+    "command": "npm run dev -- --host 127.0.0.1 --port \"$PASEO_PORT\" --strictPort"
+  }
+}
+```
+
+- 依存導入は共通ツールも対象になる。test-local を登録する前に scripts/test-local.sh を用意する。未設定時は互換処理で全体検査に切り替わる。
+- dev は手動で起動する。固定ポートを省くと作業ごとに分離できる。上の例はループバック限定。別コンテナからの接続が必要な場合は公開範囲を確認して待受先を決める。
+- API を api という service で登録した場合、同じ作業内の別サービスからは `$PASEO_SERVICE_API_URL` を参照できる。TCP の稼働表示に加え、必要な API の応答もテストする。
+- Compose を使う場合は起動と終了で同じ作業ツリー固有のプロジェクト名を指定する。共有データを削除しない。終了に既定の60秒を超える場合だけ worktree.teardownTimeoutMs を調整する。終了処理に失敗した場合は残った作業ツリーを確認する。
+
+## ローカルファイルの引き継ぎ
+
+[.worktreeinclude](../../.worktreeinclude) は初期状態ではコメントのみ。必要ならコピー元で Git が無視している非機密のファイルをルート基準で個別指定する。新規作成時の setup 前にコピーされ、後からの変更は同期されない。秘密値や大きな依存ディレクトリを含む広いパターンは避ける。
+
+既存リポジトリへの導入・更新時は、独自の指示やサービスを残し、共有対象が意図せず増えていないことを確認する。template-check は必須項目、単純なシェルファイル参照、サービスの設定を確認する。複合コマンドや独自フックの動作は別途確認する。
