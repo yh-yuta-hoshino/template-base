@@ -1,4 +1,10 @@
 {
+  "metadataGeneration": {
+    "title": { "instructions": "作業目的を簡潔な日本語で表す。原則20文字以内。装飾、絵文字、接頭辞は付けない。" },
+    "branchName": { "instructions": "必ず type/short-description 形式とする。type は feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert から選ぶ。説明は英小文字と数字をハイフンで区切る。例は feat/user-authentication、fix/login-error。追加の接頭辞は付けない。" },
+    "commitMessage": { "instructions": "差分の目的を表す件名は Conventional Commits の type(scope): 日本語の要約 とする。scope は任意。type は feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert から選ぶ。接頭辞とフッターを除き日本語を使う。例は fix(auth): ログイン時の例外を防ぐ。" },
+    "pullRequest": { "instructions": "PR 全体の目的を表すタイトルは Conventional Commits の type(scope): 日本語の要約 とする。scope は任意。type は feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert から選ぶ。接頭辞とフッターを除き日本語を使う。Merge や Revert の自動件名は使わない。本文には「## 変更内容と理由」「## 確認結果」を設ける。実際の検証結果だけを記載し、未確認の項目と理由を明記する。" }
+  },
   "worktree": {
     "setup": "sh .paseo/setup.sh",
     "teardown": "sh .template/scripts/cleanup.sh"
