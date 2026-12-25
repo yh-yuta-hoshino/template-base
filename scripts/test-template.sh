@@ -163,3 +163,19 @@ done
 for title in '接頭辞なし' 'Merge branch main' 'Revert "fix: test"' 'fix: ' 'fix:missing space'; do
     if python3 scripts/pr_title.py "$title" 2>/dev/null; then exit 1; fi
 done
+
+# 共通スキルの破損は検出し、派生先独自のスキルは保持する。
+(
+    cd "$tmp/project"
+    git show HEAD:paseo.json >paseo.json
+    git show HEAD:.template/state.json >.template/state.json
+    git show HEAD:docs/PROJECT.md >docs/PROJECT.md
+    mkdir -p .agents/skills/custom-check
+    printf '%s\n' --- 'name: custom-check' 'description: local' --- 'Local check' >.agents/skills/custom-check/SKILL.md
+    sh scripts/template-check.sh
+    skill=.agents/skills/bootstrap/SKILL.md
+    for edit in 's/name: bootstrap/name: other/' 's/^description:.*/description: /' 's/BOOTSTRAP.md/missing.md/'; do
+        git show "HEAD:$skill" | sed "$edit" >"$skill"
+        if sh scripts/template-check.sh >/dev/null 2>&1; then exit 1; fi
+    done
+)

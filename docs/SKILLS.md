@@ -27,6 +27,7 @@ Codex CLI でリポジトリを開き、`/skills` で一覧を確認します。
 
 共通の操作は `.agents/skills/` で配布します。繰り返し使う判断と実行順序を SKILL.md に、既存の詳細手順を docs/agents/ に、機械的な処理を scripts/ に置きます。同じ手順の全文を複製しません。常時適用する指示は AGENTS.md に残します。
 
+`sh scripts/template-check.sh` は共通スキルの管理登録、上の表の呼び出し例、フォルダ名と name の一致、説明・本文、ローカル参照先を確認します。共通スキルは下の例と同じ順序で name、1 行の description を記載します。派生先の独自一覧は別の節に置きます。
 ## 派生先固有のスキル
 
 例として `.agents/skills/shop-check-config/SKILL.md` を次のように作ります。名前はディレクトリ名に合わせます。例の検査コマンドは派生先に存在するものに置き換えてください。

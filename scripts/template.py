@@ -130,11 +130,38 @@ def installation(root, config):
     return data
 
 
+def check_skills(config):
+    # 共通スキルの書式だけを検査する。任意の YAML を解析・実行しない。
+    catalog = local(ROOT, "docs/SKILLS.md").decode()
+    names = set(re.findall(r"^\| .*? \| \x60\$([a-z0-9-]+)\b", catalog, re.M))
+    require(names, "スキル一覧に呼び出し例がありません")
+    for name in names:
+        path = f".agents/skills/{name}/SKILL.md"
+        require(config["files"].get(path) == "merge", "共通スキルの登録漏れ: " + name)
+    for path in config["files"]:
+        if not path.startswith(".agents/skills/") or not path.endswith("/SKILL.md"):
+            continue
+        name = path.split("/")[2]
+        require(name in names and len(name) <= 64 and
+                re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name), "一覧または名前を確認: " + path)
+        lines = local(ROOT, path).decode().splitlines()
+        require(len(lines) >= 5 and lines[0] == "---" and lines[1] == "name: " + name
+                and lines[2].startswith("description: ") and lines[2][13:].strip()
+                and lines[3] == "---" and any(line.strip() for line in lines[4:]),
+                "共通スキルの名前、説明、本文を確認: " + path)
+        for link in re.findall(r"\]\(([^)]+)\)", "\n".join(lines[4:])):
+            target = link.split("#", 1)[0]
+            if target and not target.startswith(("https://", "http://")):
+                dest = (ROOT / path).parent.joinpath(target).resolve()
+                require(ROOT in dest.parents and dest.is_file(), "参照先を確認: " + path)
+
+
 def check(args):
     config = manifest(local(ROOT, MANIFEST))
     missing = [name for name, policy in config["files"].items()
                if policy != "optional" and not local(ROOT, name)]
     require(not missing, "不足または空: " + ", ".join(missing))
+    check_skills(config)
     data = installation(ROOT, config)
     text = local(ROOT, "docs/PROJECT.md").decode()
     states = re.findall(r"^状態: (.*)$", text, re.M)
