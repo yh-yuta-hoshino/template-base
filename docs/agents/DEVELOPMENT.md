@@ -13,7 +13,7 @@
 ## 必要なときだけ
 
 - 依存変更時は [規約](../ENVIRONMENT.md#依存バージョンの管理) に従い、定義・取得処理・ロックの整合と Dependabot／Renovate の監視漏れを確認・報告する。
-- 文書は人向けを docs/、作業別指示を docs/agents/ に置く。AGENTS.md は共通事項と参照条件に限る。管理対象変更時は .template/manifest.json と参照元を更新する。
+- 文書は人向けを docs/、作業別指示を docs/agents/ に置く。定型操作は .agents/skills/ から既存手順を参照し、人向けの一覧は docs/SKILLS.md で管理する。AGENTS.md は共通事項と参照条件に限る。管理対象変更時は .template/manifest.json と参照元を更新する。
 
 ## 派生先の手順
 

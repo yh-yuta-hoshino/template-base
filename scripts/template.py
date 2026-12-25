@@ -133,7 +133,10 @@ def installation(root, config):
 def check_skills(config):
     # 共通スキルの書式だけを検査する。任意の YAML を解析・実行しない。
     catalog = local(ROOT, "docs/SKILLS.md").decode()
-    names = set(re.findall(r"^\| .*? \| \x60\$([a-z0-9-]+)\b", catalog, re.M))
+    _, start, rest = catalog.partition("<!-- common-skills -->")
+    table, end, _ = rest.partition("<!-- /common-skills -->")
+    require(start and end, "共通スキル一覧の区切りを確認してください")
+    names = set(re.findall(r"^\| .*? \| \x60\$([a-z0-9-]+)\b", table, re.M))
     require(names, "スキル一覧に呼び出し例がありません")
     for name in names:
         path = f".agents/skills/{name}/SKILL.md"

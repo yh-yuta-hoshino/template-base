@@ -173,6 +173,8 @@ done
     mkdir -p .agents/skills/custom-check
     printf '%s\n' --- 'name: custom-check' 'description: local' --- 'Local check' >.agents/skills/custom-check/SKILL.md
     sh scripts/template-check.sh
+    echo '| 固有の検査 | `$custom-check` | 確認結果 |' >>docs/SKILLS.md
+    sh scripts/template-check.sh
     skill=.agents/skills/bootstrap/SKILL.md
     for edit in 's/name: bootstrap/name: other/' 's/^description:.*/description: /' 's/BOOTSTRAP.md/missing.md/'; do
         git show "HEAD:$skill" | sed "$edit" >"$skill"
