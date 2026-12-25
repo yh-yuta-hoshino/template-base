@@ -25,6 +25,7 @@
     "docs/ENVIRONMENT.md": "merge",
     "docs/PROJECT.md": "local",
     "docs/SETUP.md": "merge",
+    "docs/SKILLS.md": "merge",
     "docs/TEMPLATE.md": "merge",
     "docs/agents/ADOPTION.md": "merge",
     "docs/agents/BOOTSTRAP.md": "merge",
