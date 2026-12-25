@@ -2,6 +2,9 @@
   "schema": 1,
   "templateVersion": "1.4.2",
   "files": {
+    ".agents/skills/adopt-template/SKILL.md": "merge",
+    ".agents/skills/bootstrap/SKILL.md": "merge",
+    ".agents/skills/upgrade-template/SKILL.md": "merge",
     ".editorconfig": "optional",
     ".gitattributes": "optional",
     ".github/CONTRIBUTING.md": "merge",
