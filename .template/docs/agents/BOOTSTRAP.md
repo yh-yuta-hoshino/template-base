@@ -1,5 +1,7 @@
 # 派生リポジトリでの作業手順
 
+実際に変更する場合は完了判定の前に [maintain-paseo](../../../.agents/skills/maintain-paseo/SKILL.md) を適用する。実装した依存準備と高速テストを登録し、必要なサービスだけを設定する。
+
 新規コピーでは .template/state.json の sourceUrl を保持する。派生先の URL に書き換えない。導入時点のコミットを確認できた場合だけ sourceCommit に記録する。
 
 ## 1. 作業対象を特定する
