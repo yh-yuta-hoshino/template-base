@@ -23,7 +23,7 @@
 | 実行場所 | 必須の検査 |
 | --- | --- |
 | ローカルの各段階 | `sh .paseo/check.sh --compact` で差分の空白、共通構成、`scripts/test-local.sh` の短時間の検査を実行。変更箇所の再現テストや構文検査を含める。 |
-| CI（PR・既定ブランチへの push・手動実行） | 共通構成、YAML、`sh .template/scripts/project.sh ci` による `scripts/test.sh` の全体検査。全単体テスト、統合テスト、ビルドなどを派生先で定義する。 |
+| CI（PR・既定ブランチへの push・手動実行） | 共通構成、YAML、Trivy による依存関係の脆弱性検査（リポジトリ全体を対象に HIGH または CRITICAL の検出で失敗）、`sh .template/scripts/project.sh ci` による `scripts/test.sh` の全体検査。全単体テスト、統合テスト、ビルドなどを派生先で定義する。 |
 
 全体検査はローカル検査の対象を含むように構成する。未着手のテンプレートでは両方の回帰スクリプトがある場合に CI が実行する。初期化前は製品テストの未設定を明示する。開発中は全体検査の定義が必須。旧版で test-local.sh がない場合は、検査漏れを防ぐため警告して test.sh を実行する。短縮するにはプロジェクト固有の test-local.sh を用意する。verify は初期化の完了条件とローカル検査を確認する。
 
