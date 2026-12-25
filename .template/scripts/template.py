@@ -166,6 +166,8 @@ def check(args):
     missing = [name for name, policy in config["files"].items()
                if policy != "optional" and not local(ROOT, name)]
     require(not missing, "不足または空: " + ", ".join(missing))
+    for path in (".template/scripts/project.sh", ".template/docs/PROJECT.md"):
+        require(path in config["files"], "現行の管理対象に不足: " + path)
     check_skills(config)
     data = installation(ROOT, config)
     text = local(ROOT, ".template/docs/PROJECT.md").decode()
@@ -180,6 +182,23 @@ def check(args):
     for name in ("check", "verify", "project-status", "template-check", "doctor", "setup", "cleanup"):
         require(scripts.get(name, {}).get("command"), "Paseo の項目が不足: " + name)
     print("管理設定と必須ファイルを確認しました。状態:", states[0])
+
+
+def relocated(old, new):
+    """旧版で管理していたパスに限り、新しい管理先と対応付ける。"""
+    result = {}
+    for path in old:
+        if path in new or path == "CHANGELOG.md":
+            continue
+        if path == ".paseo/README.md":
+            dest = ".template/docs/PASEO.md"
+        elif path.startswith(("docs/", "scripts/")):
+            dest = ".template/" + path
+        else:
+            continue
+        if dest in new and dest not in old:
+            result[dest] = path
+    return result
 
 
 def upgrade(args):
@@ -200,27 +219,36 @@ def upgrade(args):
     old = manifest(git(ROOT, "show", base + ":" + MANIFEST))
     require(old["templateVersion"] == record["templateVersion"], "導入元の版と記録が不一致です")
     conflicts = False
-    for name in sorted(old["files"].keys() | new["files"].keys()):
+    moves = relocated(old["files"], new["files"])
+    paths = (old["files"].keys() | new["files"].keys()) - set(moves.values())
+    for name in sorted(paths):
+        previous = moves.get(name, name)
         try:
             current = local(target, name)
+            if previous != name:
+                legacy = local(target, previous)
+                if legacy is not None:
+                    require(current is None, "移動先が存在します")
+                    current = legacy
+                    print("MOVE", previous, "->", name)
         except ValueError:
-            print("CONFLICT", name)
+            print("CONFLICT", name, "旧パス", previous)
             conflicts = True
             continue
         policy = new["files"].get(name)
         if policy is None:
-            print("REVIEW-REMOVED", name)
+            print("REVIEW-HISTORY" if name == "CHANGELOG.md" else "REVIEW-REMOVED", name)
             continue
         if policy == "local":
             report(args, "KEEP" if current else "REVIEW-LOCAL", name)
             continue
         incoming = git(ROOT, "show", head + ":" + name)
-        before = git(ROOT, "show", base + ":" + name) if name in old["files"] else None
+        before = git(ROOT, "show", base + ":" + previous) if previous in old["files"] else None
         if current == incoming:
             action = "KEEP"
         elif current is None:
             action = "SKIP" if policy == "optional" else ("ADD" if before is None else "REVIEW-MISSING")
-        elif old["files"].get(name) in (None, "local"):
+        elif old["files"].get(previous) in (None, "local"):
             action = "MERGE"
         elif current == before:
             action = "UPDATE"
