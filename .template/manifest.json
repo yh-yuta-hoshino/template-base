@@ -8,6 +8,7 @@
     ".agents/skills/create-pr/SKILL.md": "merge",
     ".agents/skills/create-project-skill/SKILL.md": "merge",
     ".agents/skills/fix-ci/SKILL.md": "merge",
+    ".agents/skills/maintain-ci/SKILL.md": "merge",
     ".agents/skills/release/SKILL.md": "merge",
     ".agents/skills/update-dependencies/SKILL.md": "merge",
     ".agents/skills/upgrade-template/SKILL.md": "merge",
