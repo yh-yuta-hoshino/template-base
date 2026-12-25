@@ -72,7 +72,7 @@ jobs:
       - name: テンプレート本体の回帰検査
         if: hashFiles('.template/scripts/test-template.sh') != '' && hashFiles('.template/scripts/test-install.sh') != ''
         run: |
-          if grep -Fxq '状態: 未着手' docs/PROJECT.md; then
+          if grep -Fxq '状態: 未着手' .template/docs/PROJECT.md; then
             sh .template/scripts/test-template.sh
             sh .template/scripts/test-install.sh
           fi

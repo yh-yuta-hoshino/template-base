@@ -9,7 +9,7 @@ system_install() {
     elif command -v apk >/dev/null 2>&1; then
         manager=apk
     else
-        echo '自動導入は apt-get / apk 対応です。docs/ENVIRONMENT.md を確認してください。' >&2
+        echo '自動導入は apt-get / apk 対応です。.template/docs/ENVIRONMENT.md を確認してください。' >&2
         return 1
     fi
     set --

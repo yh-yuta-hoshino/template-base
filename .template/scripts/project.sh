@@ -2,10 +2,10 @@
 set -eu
 cd "$(dirname "$0")/../.."
 fail() { printf '%s\n' "$1" >&2; exit 1; }
-state=$(sed -n 's/^状態: //p' docs/PROJECT.md)
+state=$(sed -n 's/^状態: //p' .template/docs/PROJECT.md)
 case "$state" in
   未着手|初期化中|移行中|開発中) ;;
-  *) fail 'docs/PROJECT.md の状態行を一つだけ指定してください。' ;;
+  *) fail '.template/docs/PROJECT.md の状態行を一つだけ指定してください。' ;;
 esac
 printf '状態: %s\n' "$state"
 case "${1:-status}" in
@@ -28,7 +28,7 @@ if [ "$state" = 開発中 ] || [ "$1" = verify ]; then
       /^## / { active = ($0 == heading); next }
       active && !/^[[:space:]]*(<!--|$)/ { found = 1 }
       END { exit !found }
-    ' docs/PROJECT.md || fail "未記入の項目: $section"
+    ' .template/docs/PROJECT.md || fail "未記入の項目: $section"
   done
 fi
 [ -s scripts/test.sh ] && grep -Eq '^[[:space:]]*[^#[:space:]]' scripts/test.sh ||

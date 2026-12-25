@@ -28,9 +28,10 @@ def manifest(data):
         require(re.fullmatch(r"[A-Za-z0-9_./-]+", name)
                 and not set(name.split("/")) & {"", ".", "..", ".git"}
                 and policy in ("merge", "optional", "local"), "管理対象が不正です")
-    for name in (MANIFEST, STATE, "AGENTS.md", "docs/PROJECT.md"):
+    for name in (MANIFEST, STATE, "AGENTS.md"):
         require(name in obj["files"], "管理対象に不足: " + name)
     require(any(k in obj["files"] for k in ("scripts/project.sh", ".template/scripts/project.sh")), "管理対象に project.sh がありません")
+    require(any(k in obj["files"] for k in ("docs/PROJECT.md", ".template/docs/PROJECT.md")), "管理対象に PROJECT.md がありません")
     return obj
 
 
@@ -133,7 +134,7 @@ def installation(root, config):
 
 def check_skills(config):
     # 共通スキルの書式だけを検査する。任意の YAML を解析・実行しない。
-    catalog = local(ROOT, "docs/SKILLS.md").decode()
+    catalog = local(ROOT, ".template/docs/SKILLS.md").decode()
     _, start, rest = catalog.partition("<!-- common-skills -->")
     table, end, _ = rest.partition("<!-- /common-skills -->")
     require(start and end, "共通スキル一覧の区切りを確認してください")
@@ -167,7 +168,7 @@ def check(args):
     require(not missing, "不足または空: " + ", ".join(missing))
     check_skills(config)
     data = installation(ROOT, config)
-    text = local(ROOT, "docs/PROJECT.md").decode()
+    text = local(ROOT, ".template/docs/PROJECT.md").decode()
     states = re.findall(r"^状態: (.*)$", text, re.M)
     require(len(states) == 1 and states[0] in ("未着手", "初期化中", "移行中", "開発中"),
             "開発状態が不正です")

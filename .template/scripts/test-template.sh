@@ -36,17 +36,17 @@ record = root / ".template/state.json"
 data = json.loads(record.read_text())
 data.update(sourceCommit=sys.argv[2], installationMode="adoption")
 record.write_text(json.dumps(data))
-project = root / "docs/PROJECT.md"
+project = root / ".template/docs/PROJECT.md"
 project.write_text(project.read_text().replace("状態: 未着手", "状態: 移行中"))
 PY
 sh "$dst/.template/scripts/template-check.sh"
 echo 'local' >> "$dst/AGENTS.md"
 echo 'local' >> "$dst/README.md"
-echo 'local' >> "$dst/docs/SETUP.md"
+echo 'local' >> "$dst/.template/docs/SETUP.md"
 echo 'remote' >> "$src/AGENTS.md"
 echo 'remote' >> "$src/README.md"
 echo 'remote' >> "$src/.gitignore"
-sed -i '1i remote' "$src/docs/SETUP.md"
+sed -i '1i remote' "$src/.template/docs/SETUP.md"
 git -C "$src" commit -qam 'docs: テスト用の変更を作成する'
 git -C "$dst" diff --binary > "$tmp/before"
 result=0
@@ -59,7 +59,7 @@ grep -Fxq "CONFLICT AGENTS.md" "$tmp/short"
 grep -Fxq "UPDATE .gitignore" "$tmp/short"
 if grep -Eq "^(KEEP|SKIP) " "$tmp/short"; then exit 1; fi
 grep -Fxq 'CONFLICT AGENTS.md' "$tmp/plan"
-grep -Fxq 'MERGE docs/SETUP.md' "$tmp/plan"
+grep -Fxq 'MERGE .template/docs/SETUP.md' "$tmp/plan"
 grep -Fxq 'KEEP README.md' "$tmp/plan"
 grep -Fxq 'UPDATE .gitignore' "$tmp/plan"
 git -C "$dst" diff --binary > "$tmp/after"
@@ -170,11 +170,11 @@ done
     cd "$tmp/project"
     git show HEAD:paseo.json >paseo.json
     git show HEAD:.template/state.json >.template/state.json
-    git show HEAD:docs/PROJECT.md >docs/PROJECT.md
+    git show HEAD:.template/docs/PROJECT.md >.template/docs/PROJECT.md
     mkdir -p .agents/skills/custom-check
     printf '%s\n' --- 'name: custom-check' 'description: local' --- 'Local check' >.agents/skills/custom-check/SKILL.md
     sh .template/scripts/template-check.sh
-    echo '| 固有の検査 | `$custom-check` | 確認結果 |' >>docs/SKILLS.md
+    echo '| 固有の検査 | `$custom-check` | 確認結果 |' >>.template/docs/SKILLS.md
     sh .template/scripts/template-check.sh
     skill=.agents/skills/bootstrap/SKILL.md
     for edit in 's/name: bootstrap/name: other/' 's/^description:.*/description: /' 's/BOOTSTRAP.md/missing.md/'; do

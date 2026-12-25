@@ -22,7 +22,7 @@ Codex CLI でリポジトリを開き、`/skills` で一覧を確認します。
 
 - テンプレートから作成した直後は bootstrap を選びます。既存のリポジトリにスキルがまだなければ、次の依頼例を使います。
 
-  > https://github.com/yh-yuta-hoshino/template-base.git を対象の外に取得し、取得した側の docs/agents/ADOPTION.md を読んで、現在のリポジトリに導入してください。既存の変更とテストを保持してください。
+  > https://github.com/yh-yuta-hoshino/template-base.git を対象の外に取得し、取得した側の .template/docs/agents/ADOPTION.md を読んで、現在のリポジトリに導入してください。既存の変更とテストを保持してください。
 
 - スキル一覧に表示されない場合は対象の作業ディレクトリを確認し、必要なら新しいセッションで開きます。非対応の環境でも `.agents/skills/名前/SKILL.md` の本文を直接指定できます。
 - スキルの呼び出しだけで外部操作は許可されません。push、PR 作成、マージ、タグ作成、公開は必要なものだけ依頼してください。差分だけが必要なら「コミット不要」と添えます。
@@ -31,7 +31,7 @@ Codex CLI でリポジトリを開き、`/skills` で一覧を確認します。
 
 共通の操作は `.agents/skills/` で配布します。繰り返し使う判断と実行順序を SKILL.md に、既存の詳細手順を docs/agents/ に、機械的な処理を scripts/ に置きます。同じ手順の全文を複製しません。常時適用する指示は AGENTS.md に残します。
 
-`sh .template/scripts/template-check.sh` は共通スキルの管理登録、上の表の呼び出し例、フォルダ名と name の一致、説明・本文、ローカル参照先を確認します。共通スキルは下の例と同じ順序で name、1 行の description を記載します。派生先の独自一覧は別の節に置きます。
+`sh .template/scripts/template-check.sh` は共通スキルの管理登録、上の表の呼び出し例、フォルダ名と name の一致、説明・本文、ローカル参照先を確認します。共通スキルは下の例と同じ順序で name、1 行の description を記載します。派生先の独自一覧はルートから見て docs/SKILLS.md に置きます。
 
 ## 派生先固有のスキル
 
