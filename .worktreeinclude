@@ -1,0 +1,5 @@
+# Paseo が新規 worktree にコピーする Git 除外済みファイル。初期状態では何もコピーしない。
+# 非機密の開発設定やテストデータだけを個別に指定する例
+# /config/development.local.json
+# /fixtures/local/sample.json
+# .env、鍵、認証情報、実データ、依存ディレクトリ、ビルド成果物を含めない。

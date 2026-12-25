@@ -52,6 +52,7 @@
     ".template/scripts/template.py": "merge",
     ".template/scripts/upgrade.sh": "merge",
     ".template/state.json": "local",
+    ".worktreeinclude": "merge",
     "AGENTS.md": "merge",
     "README.md": "local",
     "paseo.json": "merge"
