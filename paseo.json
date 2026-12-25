@@ -23,6 +23,9 @@
     "history": { "command": "git --no-pager log --oneline --decorate --graph -20" },
     "changes": { "command": "git --no-pager diff --stat && git --no-pager diff --cached --stat" },
     "check": { "command": "sh .paseo/check.sh" },
+    "check-verbose": { "command": "sh .paseo/check.sh --verbose" },
+    "branch-check": { "command": "python3 .template/scripts/branch_name.py" },
+    "pr-checks": { "command": "gh pr checks" },
     "pr-status": { "command": "gh pr status" }
   }
 }

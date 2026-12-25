@@ -41,6 +41,7 @@
     ".template/docs/agents/UPGRADE.md": "merge",
     ".template/manifest.json": "merge",
     ".template/scripts/adopt.sh": "merge",
+    ".template/scripts/branch_name.py": "merge",
     ".template/scripts/cleanup.sh": "merge",
     ".template/scripts/doctor.sh": "merge",
     ".template/scripts/install.sh": "merge",
