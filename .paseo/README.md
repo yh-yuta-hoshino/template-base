@@ -30,7 +30,7 @@ Paseo を実行するホストまたはコンテナに Git、Python 3.9 以上�
 
 ## 派生プロジェクトでの変更
 
-- 依存関係の準備は [setup.sh](../scripts/setup.sh)、高速な検査は `scripts/test-local.sh`、CI の全体検査は `scripts/test.sh` に追加する。初期状態では依存関係をインストールせず、未追跡ファイルの内容やコミット済みの変更も検査しない。
+- 依存関係の準備は [setup.sh](../.template/scripts/setup.sh)、高速な検査は `scripts/test-local.sh`、CI の全体検査は `scripts/test.sh` に追加する。初期状態では依存関係をインストールせず、未追跡ファイルの内容やコミット済みの変更も検査しない。
 - 言語固有のコマンドは `paseo.json` の `scripts` に追加する。常駐サーバーは `type` を `service` にし、ポートには `$PASEO_PORT` を使う。
 - 認証情報、個人用の絶対パス、ホスト設定をコミットしない。Paseo のスクリプトでは .env の複製、ブランチ切り替え、コミット、push、PR 作成を自動化しない。
 

@@ -1,16 +1,16 @@
 {
   "worktree": {
     "setup": "sh .paseo/setup.sh",
-    "teardown": "sh scripts/cleanup.sh"
+    "teardown": "sh .template/scripts/cleanup.sh"
   },
   "scripts": {
-    "doctor": { "command": "sh scripts/doctor.sh" },
+    "doctor": { "command": "sh .template/scripts/doctor.sh" },
     "setup": { "command": "sh .paseo/setup.sh" },
-    "cleanup": { "command": "sh scripts/cleanup.sh" },
-    "template-check": { "command": "sh scripts/template-check.sh" },
-    "template-source": { "command": "python3 scripts/template.py source-url" },
-    "project-status": { "command": "sh scripts/project.sh status" },
-    "verify": { "command": "sh scripts/project.sh verify --compact" },
+    "cleanup": { "command": "sh .template/scripts/cleanup.sh" },
+    "template-check": { "command": "sh .template/scripts/template-check.sh" },
+    "template-source": { "command": "python3 .template/scripts/template.py source-url" },
+    "project-status": { "command": "sh .template/scripts/project.sh status" },
+    "verify": { "command": "sh .template/scripts/project.sh verify --compact" },
     "status": { "command": "git status --short --branch" },
     "branches": { "command": "git --no-pager branch -avv" },
     "worktrees": { "command": "git worktree list" },

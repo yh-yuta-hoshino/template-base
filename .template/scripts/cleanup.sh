@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 # 派生先では、この作業ツリーが起動したリソースだけをここで停止する。
 if [ -L .paseo ] || [ -L .paseo/tmp ]; then
     echo 'リンク先には触れません' >&2

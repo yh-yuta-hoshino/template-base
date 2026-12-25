@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-case "$0" in */*) cd "${0%/*}/.." ;; *) exit 2 ;; esac
+case "$0" in */*) cd "${0%/*}/../.." ;; *) exit 2 ;; esac
 
 # 引数はこのファイル内の固定パッケージ名に限定する。
 system_install() {
@@ -59,9 +59,9 @@ system_install() {
 }
 
 need_venv=0
-if ! sh scripts/doctor.sh --system >/dev/null 2>&1; then
+if ! sh .template/scripts/doctor.sh --system >/dev/null 2>&1; then
     system_install
-    sh scripts/doctor.sh --system
+    sh .template/scripts/doctor.sh --system
 fi
 
 # 派生先が明示した依存だけを作業ツリー内に導入する。

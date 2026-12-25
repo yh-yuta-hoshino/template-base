@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-case "$0" in */*) cd "${0%/*}/.." ;; *) exit 2 ;; esac
+case "$0" in */*) cd "${0%/*}/../.." ;; *) exit 2 ;; esac
 failed=0
 for tool in git python3 sh sed awk grep dirname mkdir rmdir; do
     if ! command -v "$tool" >/dev/null 2>&1; then
@@ -29,7 +29,7 @@ done
 case "${1:-all}" in
     --system) exit "$failed" ;;
     all) ;;
-    *) echo '使い方: sh scripts/doctor.sh [--system]' >&2; exit 2 ;;
+    *) echo '使い方: sh .template/scripts/doctor.sh [--system]' >&2; exit 2 ;;
 esac
 if [ -s scripts/requirements.txt ]; then
     py=.venv-template/bin/python

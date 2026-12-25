@@ -7,5 +7,5 @@ case "${1:---compact}" in
 esac
 git --no-pager diff --check
 git --no-pager diff --cached --check
-sh scripts/template-check.sh
-exec sh scripts/project.sh check "$mode"
+sh .template/scripts/template-check.sh
+exec sh .template/scripts/project.sh check "$mode"

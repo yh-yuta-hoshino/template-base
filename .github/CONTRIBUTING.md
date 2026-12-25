@@ -14,7 +14,7 @@
 
 コミットメッセージと PR は [Conventional Commits 1.0.0](https://www.conventionalcommits.org/ja/v1.0.0/) に従う。要約と本文の言語は指定しません。
 
-PR の作成・改題前に `python3 scripts/pr_title.py "fix(parser): 空入力を扱う"` の引数を実際のタイトルに置き換えて検査できます。ドラフトにも同じ形式を使います。
+PR の作成・改題前に `python3 .template/scripts/pr_title.py "fix(parser): 空入力を扱う"` の引数を実際のタイトルに置き換えて検査できます。ドラフトにも同じ形式を使います。
 
 親が複数あるマージコミットは、Git が生成した件名をそのまま使えます。通常のコミットやスカッシュ後の件名、PR タイトルにはこの例外を適用しません。
 

@@ -1,7 +1,7 @@
 #!/bin/sh
 # パッケージ管理と権限を隔離し、実際の OS にはインストールしない。
 set -eu
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 git clone -q --no-local . "$tmp/repo"
@@ -24,7 +24,7 @@ case "$*" in
 esac
 STUB
 chmod +x "$bin/id" "$bin/apt-get"
-run_setup() { PATH="$bin" sh scripts/setup.sh; }
+run_setup() { PATH="$bin" sh .template/scripts/setup.sh; }
 if run_setup; then exit 1; fi
 if FAKE_UID=0 TEMPLATE_ALLOW_SYSTEM_INSTALL=0 run_setup; then exit 1; fi
 test ! -e "$LOG"
@@ -39,6 +39,7 @@ rm "$bin/python3"
 mv "$bin/apt-get" "$bin/apk"
 FAKE_UID=0 run_setup
 grep -Fxq -- '-q add --no-cache python3' "$LOG"
+mkdir -p scripts
 cat >scripts/dependencies.sh <<'HOOK'
 set -eu
 case "$1" in

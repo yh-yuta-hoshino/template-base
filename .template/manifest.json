@@ -42,15 +42,15 @@
     "docs/agents/GIT.md": "merge",
     "docs/agents/UPGRADE.md": "merge",
     "paseo.json": "merge",
-    "scripts/adopt.sh": "merge",
-    "scripts/cleanup.sh": "merge",
-    "scripts/doctor.sh": "merge",
-    "scripts/install.sh": "merge",
-    "scripts/pr_title.py": "merge",
-    "scripts/project.sh": "merge",
-    "scripts/setup.sh": "merge",
-    "scripts/template-check.sh": "merge",
-    "scripts/template.py": "merge",
-    "scripts/upgrade.sh": "merge"
+    ".template/scripts/adopt.sh": "merge",
+    ".template/scripts/cleanup.sh": "merge",
+    ".template/scripts/doctor.sh": "merge",
+    ".template/scripts/install.sh": "merge",
+    ".template/scripts/pr_title.py": "merge",
+    ".template/scripts/project.sh": "merge",
+    ".template/scripts/setup.sh": "merge",
+    ".template/scripts/template-check.sh": "merge",
+    ".template/scripts/template.py": "merge",
+    ".template/scripts/upgrade.sh": "merge"
   }
 }

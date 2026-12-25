@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ".template/manifest.json"
 STATE = ".template/state.json"
 
@@ -28,8 +28,9 @@ def manifest(data):
         require(re.fullmatch(r"[A-Za-z0-9_./-]+", name)
                 and not set(name.split("/")) & {"", ".", "..", ".git"}
                 and policy in ("merge", "optional", "local"), "管理対象が不正です")
-    for name in (MANIFEST, STATE, "AGENTS.md", "docs/PROJECT.md", "scripts/project.sh"):
+    for name in (MANIFEST, STATE, "AGENTS.md", "docs/PROJECT.md"):
         require(name in obj["files"], "管理対象に不足: " + name)
+    require(any(k in obj["files"] for k in ("scripts/project.sh", ".template/scripts/project.sh")), "管理対象に project.sh がありません")
     return obj
 
 

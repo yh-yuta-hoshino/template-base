@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 fail() { printf '%s\n' "$1" >&2; exit 1; }
 state=$(sed -n 's/^状態: //p' docs/PROJECT.md)
 case "$state" in
@@ -16,7 +16,7 @@ case "${1:-status}" in
       exit 0
     fi ;;
   verify) ;;
-  *) fail '使い方: sh scripts/project.sh [status|check|verify|ci] [--compact]' ;;
+  *) fail '使い方: sh .template/scripts/project.sh [status|check|verify|ci] [--compact]' ;;
 esac
 if [ "$state" = 開発中 ] || [ "$1" = verify ]; then
   [ -s README.md ] || fail 'README.md が必要です。'

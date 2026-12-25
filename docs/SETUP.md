@@ -2,7 +2,7 @@
 
 テンプレート元では Settings → General で Template repository を有効にする。新しいプロジェクトは Use this template から作成し、用途に合わせて公開範囲を選ぶ。
 
-最初に [開発環境](ENVIRONMENT.md) を確認する。信頼できる作業ツリーで `sh scripts/setup.sh` を実行して依存を準備する。検査のみなら `sh scripts/doctor.sh` を使う。
+最初に [開発環境](ENVIRONMENT.md) を確認する。信頼できる作業ツリーで `sh .template/scripts/setup.sh` を実行して依存を準備する。検査のみなら `sh .template/scripts/doctor.sh` を使う。
 
 ## 人が行うこと
 
@@ -17,7 +17,7 @@
 | 実行場所 | 必須の検査 |
 | --- | --- |
 | ローカルの各段階 | `sh .paseo/check.sh --compact` で差分の空白、共通構成、`scripts/test-local.sh` の短時間の検査を実行。変更箇所の再現テストや構文検査を含める。 |
-| CI（PR・既定ブランチへの push・手動実行） | 共通構成、YAML、`sh scripts/project.sh ci` による `scripts/test.sh` の全体検査。全単体テスト、統合テスト、ビルドなどを派生先で定義する。 |
+| CI（PR・既定ブランチへの push・手動実行） | 共通構成、YAML、`sh .template/scripts/project.sh ci` による `scripts/test.sh` の全体検査。全単体テスト、統合テスト、ビルドなどを派生先で定義する。 |
 
 全体検査はローカル検査の対象を含むように構成する。未着手のテンプレートでは両方の回帰スクリプトがある場合に CI が実行する。初期化前は製品テストの未設定を明示する。開発中は全体検査の定義が必須。旧版で test-local.sh がない場合は、検査漏れを防ぐため警告して test.sh を実行する。短縮するにはプロジェクト固有の test-local.sh を用意する。verify は初期化の完了条件とローカル検査を確認する。
 
@@ -56,6 +56,6 @@ Issues を使う場合は作業メモと不具合メモを利用できる。PR �
 
 ## 検査ログの表示
 
-Paseo の check・verify と CI の製品テストは既定で短縮表示する。成功時はテストの標準出力を末尾 1,200 バイトまでに絞る。失敗時の標準出力、標準エラー、未設定の通知は保持する。全件確認は `sh .paseo/check.sh --verbose`、`sh scripts/project.sh verify` または `sh scripts/project.sh ci` を使う。テストランナー側で省略された内容はランナーの詳細出力で確認する。
+Paseo の check・verify と CI の製品テストは既定で短縮表示する。成功時はテストの標準出力を末尾 1,200 バイトまでに絞る。失敗時の標準出力、標準エラー、未設定の通知は保持する。全件確認は `sh .paseo/check.sh --verbose`、`sh .template/scripts/project.sh verify` または `sh .template/scripts/project.sh ci` を使う。テストランナー側で省略された内容はランナーの詳細出力で確認する。
 
 ローカルの共通検査は最初の失敗で停止する。修正後は同じ検査を再実行する。CI の全体検査では失敗の一覧が必要なら途中停止を使わない。

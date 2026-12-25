@@ -11,7 +11,7 @@
 テンプレートに設定された URL が取得元と同じリポジトリを指すか確認する。出典が不明なら null とし、対象の origin を代入しない。
 
 ```sh
-sh "$T/scripts/adopt.sh" "$PWD" --compact
+sh "$T/.template/scripts/adopt.sh" "$PWD" --compact
 ```
 
 KEEP・SKIP は件数のみ表示する。保持・除外対象を個別に確認するときは `--compact` を外す。

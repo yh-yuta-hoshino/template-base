@@ -7,7 +7,7 @@
 ## PR タイトルを決めるとき
 
 1. PR 全体の目的を `type(scope): 日本語の要約` で表す。scope は任意。例は `fix(ci): PR タイトルの形式を検査する`。ドラフトや取り消しの PR も同様。Merge・Revert の自動件名は PR には使わない。
-2. 送信前に `python3 scripts/pr_title.py "$title"` で候補を検査する。失敗時は修正して再検査する。
+2. 送信前に `python3 .template/scripts/pr_title.py "$title"` で候補を検査する。失敗時は修正して再検査する。
 3. 作成・改題を依頼されたら、検査済みの値を CLI の `--title "$title"` または API の title に明示する。自動補完に任せない。送信後に実際のタイトルと照合する。提案のみなら送信しない。
 
 ## 段階ごとに繰り返す

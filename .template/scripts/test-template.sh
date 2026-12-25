@@ -1,7 +1,7 @@
 #!/bin/sh
 # テンプレート元で実行する。テスト用リポジトリだけを変更する。
 set -eu
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../.."
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 export GIT_AUTHOR_NAME=Test GIT_AUTHOR_EMAIL=test@example.org
@@ -14,20 +14,20 @@ git init -q "$tmp/legacy"
 echo '# Existing' > "$tmp/legacy/README.md"
 echo 'local' > "$tmp/legacy/AGENTS.md"
 ln -s README.md "$tmp/legacy/paseo.json"
-sh "$src/scripts/adopt.sh" "$tmp/legacy" > "$tmp/plan"
-sh "$src/scripts/adopt.sh" "$tmp/legacy" --compact > "$tmp/short"
+sh "$src/.template/scripts/adopt.sh" "$tmp/legacy" > "$tmp/plan"
+sh "$src/.template/scripts/adopt.sh" "$tmp/legacy" --compact > "$tmp/short"
 grep -Fxq "MERGE AGENTS.md" "$tmp/short"
 grep -Fxq "CONFLICT paseo.json" "$tmp/short"
 grep -q "^省略件数 " "$tmp/short"
 if grep -Eq "^(KEEP|SKIP) " "$tmp/short"; then exit 1; fi
 grep -Fxq 'MERGE AGENTS.md' "$tmp/plan"
 grep -Fxq 'KEEP README.md' "$tmp/plan"
-grep -Fxq 'ADD scripts/project.sh' "$tmp/plan"
+grep -Fxq 'ADD .template/scripts/project.sh' "$tmp/plan"
 grep -Fxq 'CONFLICT paseo.json' "$tmp/plan"
 grep -Fxq 'SKIP .github/dependabot.yml' "$tmp/plan"
 test "$(cat "$tmp/legacy/AGENTS.md")" = local
 test ! -e "$tmp/legacy/scripts"
-if sh "$src/scripts/upgrade.sh" "$dst" 2>/dev/null; then exit 1; fi
+if sh "$src/.template/scripts/upgrade.sh" "$dst" 2>/dev/null; then exit 1; fi
 python3 - "$dst" "$(git rev-parse HEAD)" <<'PY'
 import json, sys
 from pathlib import Path
@@ -39,7 +39,7 @@ record.write_text(json.dumps(data))
 project = root / "docs/PROJECT.md"
 project.write_text(project.read_text().replace("状態: 未着手", "状態: 移行中"))
 PY
-sh "$dst/scripts/template-check.sh"
+sh "$dst/.template/scripts/template-check.sh"
 echo 'local' >> "$dst/AGENTS.md"
 echo 'local' >> "$dst/README.md"
 echo 'local' >> "$dst/docs/SETUP.md"
@@ -50,10 +50,10 @@ sed -i '1i remote' "$src/docs/SETUP.md"
 git -C "$src" commit -qam 'docs: テスト用の変更を作成する'
 git -C "$dst" diff --binary > "$tmp/before"
 result=0
-sh "$src/scripts/upgrade.sh" "$dst" > "$tmp/plan" || result=$?
+sh "$src/.template/scripts/upgrade.sh" "$dst" > "$tmp/plan" || result=$?
 test "$result" = 2
 result=0
-sh "$src/scripts/upgrade.sh" "$dst" --compact > "$tmp/short" || result=$?
+sh "$src/.template/scripts/upgrade.sh" "$dst" --compact > "$tmp/short" || result=$?
 test "$result" = 2
 grep -Fxq "CONFLICT AGENTS.md" "$tmp/short"
 grep -Fxq "UPDATE .gitignore" "$tmp/short"
@@ -65,10 +65,10 @@ grep -Fxq 'UPDATE .gitignore' "$tmp/plan"
 git -C "$dst" diff --binary > "$tmp/after"
 cmp "$tmp/before" "$tmp/after"
 cp "$src/AGENTS.md" "$dst/AGENTS.md"
-sh "$src/scripts/upgrade.sh" "$dst" > "$tmp/plan"
+sh "$src/.template/scripts/upgrade.sh" "$dst" > "$tmp/plan"
 grep -Fxq 'KEEP AGENTS.md' "$tmp/plan"
 rm "$dst/paseo.json"
-if sh "$dst/scripts/template-check.sh" 2>/dev/null; then exit 1; fi
+if sh "$dst/.template/scripts/template-check.sh" 2>/dev/null; then exit 1; fi
 python3 - "$dst" <<'PY'
 import json
 import subprocess
@@ -84,7 +84,7 @@ for url in [None, "", "file:///tmp/test", "https://user:secret@example.org/a/b",
     if url is not None:
         data["sourceUrl"] = url
     state.write_text(json.dumps(data))
-    result = subprocess.run([sys.executable, "scripts/template.py", "source-url"],
+    result = subprocess.run([sys.executable, ".template/scripts/template.py", "source-url"],
                             cwd=root, capture_output=True, text=True)
     if url in ("https://example.org/a/b.git", "git@example.org:a/b.git", "ssh://git@example.org:2222/a/b"):
         assert result.returncode == 0 and result.stdout.strip() == url
@@ -99,21 +99,22 @@ PY
     sh .paseo/setup.sh
     test -d .paseo/tmp
     echo keep > .paseo/tmp/.keep
-    sh scripts/cleanup.sh
+    sh .template/scripts/cleanup.sh
     test "$(cat .paseo/tmp/.keep)" = keep
     rm .paseo/tmp/.keep
-    sh scripts/cleanup.sh
-    sh scripts/cleanup.sh
+    sh .template/scripts/cleanup.sh
+    sh .template/scripts/cleanup.sh
     test ! -e .paseo/tmp
     ln -s "$tmp/legacy" .paseo/tmp
-    if sh scripts/cleanup.sh; then exit 1; fi
-    if sh scripts/setup.sh; then exit 1; fi
+    if sh .template/scripts/cleanup.sh; then exit 1; fi
+    if sh .template/scripts/setup.sh; then exit 1; fi
     test -f "$tmp/legacy/README.md"
 )
 
 # テスト出力の短縮は成功時の標準出力だけに適用する。
 (
     cd "$src"
+    mkdir -p scripts
     cat >scripts/test.sh <<'TEST'
 echo BEGIN
 python3 -c 'print("x" * 5000)'
@@ -121,13 +122,13 @@ echo END
 echo diagnostic >&2
 exit "${TEST_EXIT:-0}"
 TEST
-    sh scripts/project.sh check > "$tmp/full" 2>"$tmp/err"
-    sh scripts/project.sh check --compact > "$tmp/short" 2>"$tmp/short-err"
+    sh .template/scripts/project.sh check > "$tmp/full" 2>"$tmp/err"
+    sh .template/scripts/project.sh check --compact > "$tmp/short" 2>"$tmp/short-err"
     cmp "$tmp/err" "$tmp/short-err"
     grep -Fxq END "$tmp/short"
     if grep -Fx BEGIN "$tmp/short"; then exit 1; fi
     result=0
-    TEST_EXIT=17 sh scripts/project.sh check --compact > "$tmp/failed" 2>"$tmp/fail-err" || result=$?
+    TEST_EXIT=17 sh .template/scripts/project.sh check --compact > "$tmp/failed" 2>"$tmp/fail-err" || result=$?
     test "$result" = 17
     cmp "$tmp/full" "$tmp/failed"
     cmp "$tmp/err" "$tmp/fail-err"
@@ -139,29 +140,29 @@ TEST
     echo 'echo local >> "$TRACE"' >scripts/test-local.sh
     echo 'echo ci >> "$TRACE"' >scripts/test.sh
     export TRACE="$tmp/trace"
-    sh scripts/project.sh check --compact
-    sh scripts/project.sh ci
+    sh .template/scripts/project.sh check --compact
+    sh .template/scripts/project.sh ci
     printf 'local\nci\n' > "$tmp/expected"
     cmp "$tmp/expected" "$TRACE"
     echo 'exit 9' > scripts/test-local.sh
     result=0
-    sh scripts/project.sh check --compact || result=$?
+    sh .template/scripts/project.sh check --compact || result=$?
     test "$result" = 9
-    sh scripts/project.sh ci
+    sh .template/scripts/project.sh ci
     echo 'exit 8' > scripts/test.sh
     result=0
-    sh scripts/project.sh ci || result=$?
+    sh .template/scripts/project.sh ci || result=$?
     test "$result" = 8
     echo '# empty' >scripts/test-local.sh
-    if sh scripts/project.sh check; then exit 1; fi
+    if sh .template/scripts/project.sh check; then exit 1; fi
 )
 
 # PR にはマージ・取り消しコミットの例外を適用しない。
 for title in 'fix: 入力を検証する' 'feat(api)!: 旧形式を廃止する' 'ci: Bump actions/checkout'; do
-    python3 scripts/pr_title.py "$title"
+    python3 .template/scripts/pr_title.py "$title"
 done
 for title in '接頭辞なし' 'Merge branch main' 'Revert "fix: test"' 'fix: ' 'fix:missing space'; do
-    if python3 scripts/pr_title.py "$title" 2>/dev/null; then exit 1; fi
+    if python3 .template/scripts/pr_title.py "$title" 2>/dev/null; then exit 1; fi
 done
 
 # 共通スキルの破損は検出し、派生先独自のスキルは保持する。
@@ -172,12 +173,12 @@ done
     git show HEAD:docs/PROJECT.md >docs/PROJECT.md
     mkdir -p .agents/skills/custom-check
     printf '%s\n' --- 'name: custom-check' 'description: local' --- 'Local check' >.agents/skills/custom-check/SKILL.md
-    sh scripts/template-check.sh
+    sh .template/scripts/template-check.sh
     echo '| 固有の検査 | `$custom-check` | 確認結果 |' >>docs/SKILLS.md
-    sh scripts/template-check.sh
+    sh .template/scripts/template-check.sh
     skill=.agents/skills/bootstrap/SKILL.md
     for edit in 's/name: bootstrap/name: other/' 's/^description:.*/description: /' 's/BOOTSTRAP.md/missing.md/'; do
         git show "HEAD:$skill" | sed "$edit" >"$skill"
-        if sh scripts/template-check.sh >/dev/null 2>&1; then exit 1; fi
+        if sh .template/scripts/template-check.sh >/dev/null 2>&1; then exit 1; fi
     done
 )
