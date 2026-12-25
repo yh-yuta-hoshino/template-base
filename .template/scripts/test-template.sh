@@ -182,3 +182,18 @@ done
         if sh .template/scripts/template-check.sh >/dev/null 2>&1; then exit 1; fi
     done
 )
+
+# 旧版の同名ファイルを扱うのは、旧管理一覧に登録されていた場合に限る。
+python3 -B - <<'PY'
+import runpy
+move = runpy.run_path(".template/scripts/template.py")["relocated"]
+old = {"docs/PROJECT.md", "scripts/setup.sh", "CHANGELOG.md", ".paseo/README.md"}
+new = {".template/docs/PROJECT.md", ".template/scripts/setup.sh", ".template/CHANGELOG.md",
+       ".template/docs/PASEO.md", ".template/scripts/test.sh"}
+assert move(old, new) == {
+    ".template/docs/PROJECT.md": "docs/PROJECT.md",
+    ".template/scripts/setup.sh": "scripts/setup.sh",
+    ".template/docs/PASEO.md": ".paseo/README.md",
+}
+assert not move(new, new)
+PY
