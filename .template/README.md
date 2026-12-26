@@ -4,7 +4,7 @@
 
 | 用途 | 場所 |
 | --- | --- |
-| 開発者向け | [初期設定](docs/SETUP.md) ・ [環境](docs/ENVIRONMENT.md) ・ [Paseo](docs/PASEO.md) ・ [Codex スキル](docs/SKILLS.md) |
+| 開発者向け | [初期設定](docs/SETUP.md) ・ [環境](docs/ENVIRONMENT.md) ・ [Renovate](docs/RENOVATE.md) ・ [Paseo](docs/PASEO.md) ・ [Codex スキル](docs/SKILLS.md) |
 | テンプレート保守 | [管理方針](docs/TEMPLATE.md) ・ [変更履歴](CHANGELOG.md) ・ [管理対象](manifest.json) |
 | エージェント向け | [初期化](docs/agents/BOOTSTRAP.md) ・ [導入](docs/agents/ADOPTION.md) ・ [更新](docs/agents/UPGRADE.md) ・ [開発](docs/agents/DEVELOPMENT.md) ・ [Git](docs/agents/GIT.md) |
 | 派生先ごとに保持する記録 | [導入元](state.json) ・ [開発状態と引き継ぎ](docs/PROJECT.md) |

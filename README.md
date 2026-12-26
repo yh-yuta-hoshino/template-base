@@ -10,6 +10,7 @@ GitHub の **Use this template** で新しいリポジトリを作り、その�
 
 - [初回の引き渡し手順](.template/docs/SETUP.md)
 - [開発環境と必要ツール](.template/docs/ENVIRONMENT.md)
+- [Renovate の初期設定](.template/docs/RENOVATE.md)
 - [プロジェクト記録](.template/docs/PROJECT.md)
 - [エージェント向け指示](AGENTS.md)
 - [個人開発の進め方](.github/CONTRIBUTING.md)
