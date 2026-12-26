@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "templateVersion": "1.10.0",
+  "templateVersion": "1.10.1",
   "files": {
     ".agents/skills/adopt-template/SKILL.md": "merge",
     ".agents/skills/bootstrap/SKILL.md": "merge",
@@ -33,6 +33,7 @@
     ".template/docs/ENVIRONMENT.md": "merge",
     ".template/docs/PASEO.md": "merge",
     ".template/docs/PROJECT.md": "local",
+    ".template/docs/RENOVATE.md": "merge",
     ".template/docs/SETUP.md": "merge",
     ".template/docs/SKILLS.md": "merge",
     ".template/docs/TEMPLATE.md": "merge",
