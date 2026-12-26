@@ -2,7 +2,14 @@
 
 - 実装・初期化・導入・更新は検証済みの段階ごとに現ブランチへ自動コミット。調査のみ・パッチ提出のみ・コミット不要なら実行しない。push、PR 作成、マージ、公開、履歴変更、強制 push には個別の明示指示が必要。
 - コミットと PR は Conventional Commits。接頭辞とフッター以外の要約・本文は日本語。例は `fix(parser): 空入力を扱う`。親が複数あるマージコミットの自動件名は保持する。Git 生成の `Revert "元の件名"` はコミットのみ原文可。必要時に [規約](../../../.github/CONTRIBUTING.md) を参照。
-- 作業ブランチ作成時は `type/short-description`。type は PR と同じ種別、説明は英小文字・数字をハイフンで区切る。作成前に `python3 .template/scripts/branch_name.py "$name"` で検査する。Paseo が作成済みの場合も着手時に現在名を引数なしで確認し、不一致なら候補を報告する。既存ブランチを無断で改名しない。PR は [様式](../../../.github/pull_request_template.md) に変更理由・検証結果を書く。Issue・ブランチ・PR・他者承認は任意。
+- 作業ブランチ作成時は `type/short-description`。type は PR と同じ種別、説明は英小文字・数字をハイフンで区切る。作成前に `python3 .template/scripts/branch_name.py "$name"` で検査する。作成済みの作業ブランチは下記の手順で確認する。PR は [様式](../../../.github/pull_request_template.md) に変更理由・検証結果を書く。Issue・ブランチ・PR・他者承認は任意。
+
+## 作業着手時の自動改名
+
+1. 変更作業では段階の記録前に、Paseo の仮名を含む現在の作業ブランチを `python3 .template/scripts/branch_name.py` で検査する。規約に合う名前、既定ブランチ、Bot 専用名、detached HEAD、調査のみの場合は改名しない。
+2. 規約違反なら作業内容から候補を決め、作成時と同じ検査を通す。追跡先の設定や同名のリモート追跡ブランチなど、push 済みの形跡を確認する。追跡先がないだけで未 push と判断しない。
+3. `git remote` で列挙した全リモートで `git ls-remote --exit-code --heads "$remote" "refs/heads/$old" "refs/heads/$name"` を実行する。終了値 2 のみ両名なしと扱う。別の push 先も確認する。push 済み、候補の衝突、通信失敗などで未 push を確認できない場合は改名せず、理由と候補を報告する。
+4. 未 push で候補が空いていれば、現在名が確認時のままであることを確かめ、確認を求めず `git branch -m "$old" "$name"` で自動改名する。強制上書きや push はしない。改名後に再検査し、旧名と新名を報告する。
 
 ## PR タイトルを決めるとき
 

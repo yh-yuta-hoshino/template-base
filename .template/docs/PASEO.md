@@ -58,6 +58,8 @@ Paseo を実行するホストまたはコンテナに Git、Python 3.9 以上�
 python3 .template/scripts/branch_name.py fix/login-error
 ```
 
+変更作業の着手時、エージェントは規約違反の作業ブランチが未 push と確認できれば[自動改名する](agents/GIT.md#作業着手時の自動改名)。手動の `branch-check` は名前の検査だけを行う。
+
 作業ブランチには PR と同じ種別と、小文字の英数字をハイフンで区切った説明を使う。既定ブランチや Bot 専用名はこの手動検査の対象外。一般の check や PR の CI はブランチ名を理由に停止しない。
 
 ## 開発コマンドを追加する例
