@@ -24,6 +24,7 @@
     ".github/pull_request_template.md": "optional",
     ".github/release.yml": "optional",
     ".github/workflows/repository-checks.yml": "merge",
+    ".github/workflows/renovate.yml": "merge",
     ".gitignore": "merge",
     ".paseo/check.sh": "merge",
     ".paseo/setup.sh": "merge",

@@ -26,7 +26,9 @@ Paseo を使う場合はエージェントが実行されるホストまたは�
 
 依存定義やロックファイルを使う `npm ci` や `pip install -r …` では、コマンドに個々の版を重ねて指定する必要はない。OS の標準リポジトリから apt・apk で導入するツールは配布元の更新方針に従い、版の省略を許容する。GitHub ホストランナーの選択（`runs-on: ubuntu-latest` など）はこの規約の対象外とする。
 
-Dependabot や Renovate の監視対象は別途設定する。テンプレートの初期設定で Dependabot が監視するのは GitHub Actions のみ。派生先では利用するパッケージ管理方式と定義ファイルの配置に合わせて監視範囲を確認する。
+GitHub Actions は Dependabot が毎週、その他の対応する依存関係は Renovate が毎日 03:17（日本時間）に確認する。Renovate は現在のリポジトリだけを対象とし、Actions から手動実行もできる。
+
+利用前に対象リポジトリ限定のトークン（Contents、Pull requests、Issues に読み書き権限）を Actions のシークレット `RENOVATE_TOKEN` に登録する。設定ファイルがなくても更新 PR を作成する。派生先で監視範囲を変更する場合は Dependabot との重複を確認する。
 
 ## 確認方法
 
