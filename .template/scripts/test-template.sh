@@ -136,6 +136,16 @@ cp "$src/AGENTS.md" "$dst/AGENTS.md"
 sh "$src/.template/scripts/upgrade.sh" "$dst" > "$tmp/plan"
 grep -Fxq 'KEEP AGENTS.md' "$tmp/plan"
 grep -q custom-server "$dst/paseo.json"
+# 派生先だけの変更では通知せず、上流の変更を取り込む場合は省略表示でも通知する。
+if grep -q '^NOTE paseo.json' "$tmp/plan"; then exit 1; fi
+cp "$src/paseo.json" "$tmp/original"
+cp "$tmp/original" "$dst/paseo.json"
+echo >> "$src/paseo.json"
+git -C "$src" commit -qam 'test: Paseo 設定の更新を模擬する'
+sh "$src/.template/scripts/upgrade.sh" "$dst" --compact > "$tmp/short"
+grep -Fxq 'UPDATE paseo.json' "$tmp/short"
+grep -q '^NOTE paseo.json .*手動で更新してください' "$tmp/short"
+cmp "$tmp/original" "$dst/paseo.json"
 sh "$dst/.template/scripts/template-check.sh"
 rm "$dst/paseo.json"
 if sh "$dst/.template/scripts/template-check.sh" 2>/dev/null; then exit 1; fi
