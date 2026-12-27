@@ -30,7 +30,12 @@ for args in (["sh", ".paseo/setup.sh"], ["python3", ".template/scripts/branch_na
              ["sh", ".template/scripts/cleanup.sh"]):
     subprocess.run(args, check=True)
     assert Path(".paseo/tmp").is_dir() == ("cleanup" not in args[-1])
-for name in ("main", "feature/a", "feat/A", "fix/a--b", "fix/a/b", "docs/"):
+branch = ["python3", ".template/scripts/branch_name.py"]
+subprocess.run(branch + ["investigate/login-error"], check=True)
+subprocess.run(branch + ["--change", "fix/login-error"], check=True)
+assert subprocess.run(branch + ["--change", "investigate/login-error"],
+                      capture_output=True).returncode == 1
+for name in ("investigate/", "investigate/a--b", "main", "feature/a", "feat/A", "fix/a--b", "fix/a/b", "docs/"):
     assert subprocess.run(["python3", ".template/scripts/branch_name.py", name],
                           capture_output=True).returncode == 1
 for group, key, value in (
