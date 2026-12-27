@@ -50,3 +50,5 @@ KEEP・SKIP は件数のみ表示する。保持・除外対象を個別に確�
 3. .template/state.json の templateVersion と sourceCommit を比較結果に合わせ、sourceUrl と installationMode は維持する。`sh .paseo/check.sh` が失敗したら今回変更した導入記録だけを元に戻し、問題を解消する。成功後に更新内容と確認結果を報告する。
 
 Renovate を導入・更新した場合は、利用者に [初期設定と動作確認](../RENOVATE.md) を案内する。既存の設定があれば権限と登録先の確認を促す。
+
+paseo.json を変更した場合は、完了報告に [Paseo の設定反映手順](../PASEO.md#テンプレート更新後の設定反映) を添える。登録先への反映を確認できなければ「Paseo の登録先が古い場合は手動で更新してください」と伝える。比較時の NOTE は案内のみで、登録先を自動変更しない。
