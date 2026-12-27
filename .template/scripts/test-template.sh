@@ -6,6 +6,25 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 export GIT_AUTHOR_NAME=Test GIT_AUTHOR_EMAIL=test@example.org
 export GIT_COMMITTER_NAME=Test GIT_COMMITTER_EMAIL=test@example.org
+# 基本前提だけを表示し、未記入のまま初期化を完了させない。
+(
+    mkdir -p "$tmp/context/.template/docs" "$tmp/context/.template/scripts"
+    cp .template/scripts/project.sh "$tmp/context/.template/scripts/"
+    cd "$tmp/context"
+    record=.template/docs/PROJECT.md
+    printf '%s\n' '状態: 初期化中' '## 基本前提' '<!-- 記入例 -->' > "$record"
+    echo '利用方法' > README.md
+    if sh .template/scripts/project.sh verify > "$tmp/error" 2>&1; then exit 1; fi
+    grep -Fxq '未記入の項目: 基本前提' "$tmp/error"
+    printf '%s\n' 'Git Sync で運用' '## 制約と判断' '表示対象外' >> "$record"
+    test "$(sh .template/scripts/project.sh status)" = '状態: 初期化中
+基本前提:
+Git Sync で運用'
+    test "$(sh .template/scripts/project.sh status --state-only)" = '状態: 初期化中'
+    echo '状態: 開発中' > "$record"
+    sh .template/scripts/project.sh status > "$tmp/status"
+    grep -q '^基本前提: 未記入' "$tmp/status"
+)
 git clone -q --no-local . "$tmp/source"
 git clone -q --no-local . "$tmp/project"
 src=$tmp/source
