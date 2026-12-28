@@ -359,10 +359,6 @@ def upgrade(args):
         if action == "CONFLICT":
             conflicts = True
         report(args, action, name)
-        if name == "paseo.json" and action not in ("KEEP", "SKIP"):
-            print("NOTE paseo.json を変更したら、Paseo の登録先にも反映してください。"
-                  "別の作業ツリーで更新した場合は登録先を手動で更新してください。"
-                  "（.template/docs/PASEO.md）")
     if conflicts:
         sys.exit(2)
 

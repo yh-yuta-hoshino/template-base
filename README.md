@@ -36,6 +36,8 @@ GitHub の **Use this template** で新しいリポジトリを作り、その�
 
 ## 導入後の更新
 
+更新依頼を受けたエージェントは、最初に[ローカル main を同期](.template/docs/agents/UPGRADE.md#更新開始時の-main-同期)します。変更があれば内容を示し、更新方針を確認します。
+
 > .template/state.json の sourceUrl からテンプレートの更新先（指定がなければ既定ブランチ）を別ディレクトリに取得し、更新先の .template/docs/agents/UPGRADE.md に従って変更を統合してください。派生先独自の設定を保持して検証してください。
 
 [エージェント用の更新手順](.template/docs/agents/UPGRADE.md) · [構成検査](.template/docs/TEMPLATE.md)

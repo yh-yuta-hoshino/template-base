@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "templateVersion": "1.12.0",
+  "templateVersion": "1.13.0",
   "files": {
     ".agents/skills/adopt-template/SKILL.md": "merge",
     ".agents/skills/bootstrap/SKILL.md": "merge",
@@ -53,6 +53,7 @@
     ".template/scripts/project.py": "merge",
     ".template/scripts/project.sh": "merge",
     ".template/scripts/setup.sh": "merge",
+    ".template/scripts/sync_main.py": "merge",
     ".template/scripts/template-check.sh": "merge",
     ".template/scripts/template.py": "merge",
     ".template/scripts/upgrade.sh": "merge",
