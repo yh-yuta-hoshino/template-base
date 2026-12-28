@@ -13,3 +13,6 @@ Desktop.ini
 
 # リポジトリの依存環境
 /.venv-template/
+
+# テンプレートの Python モジュール
+/.template/scripts/__pycache__/

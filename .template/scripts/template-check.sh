@@ -1,3 +1,3 @@
 #!/bin/sh
 set -eu
-exec python3 "$(dirname "$0")/template.py" check
+exec python3 -B "$(dirname "$0")/template.py" check

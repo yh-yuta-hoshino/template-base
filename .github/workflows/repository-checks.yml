@@ -72,7 +72,8 @@ jobs:
       - name: テンプレート本体の回帰検査
         if: hashFiles('.template/scripts/test-template.sh') != '' && hashFiles('.template/scripts/test-install.sh') != ''
         run: |
-          if grep -Fxq '状態: 未着手' .template/docs/PROJECT.md; then
+          state=$(sh .template/scripts/project.sh status --state-only)
+          if [ "$state" = '状態: 未着手' ]; then
             sh .template/scripts/test-template.sh
             sh .template/scripts/test-install.sh
           fi

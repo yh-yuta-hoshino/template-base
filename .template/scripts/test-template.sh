@@ -9,10 +9,10 @@ export GIT_COMMITTER_NAME=Test GIT_COMMITTER_EMAIL=test@example.org
 # 基本前提だけを表示し、未記入のまま初期化を完了させない。
 (
     mkdir -p "$tmp/context/.template/docs" "$tmp/context/.template/scripts"
-    cp .template/scripts/project.sh "$tmp/context/.template/scripts/"
+    cp .template/scripts/project.sh .template/scripts/project.py "$tmp/context/.template/scripts/"
     cd "$tmp/context"
     record=.template/docs/PROJECT.md
-    printf '%s\n' '状態: 初期化中' '## 基本前提' '<!-- 記入例 -->' > "$record"
+    printf '%s\n' '状態: 初期化中' '## 基本前提' '<!--' '記入例' '状態: 開発中' '-->' > "$record"
     echo '利用方法' > README.md
     if sh .template/scripts/project.sh verify > "$tmp/error" 2>&1; then exit 1; fi
     grep -Fxq '未記入の項目: 基本前提' "$tmp/error"
@@ -21,9 +21,18 @@ export GIT_COMMITTER_NAME=Test GIT_COMMITTER_EMAIL=test@example.org
 基本前提:
 Git Sync で運用'
     test "$(sh .template/scripts/project.sh status --state-only)" = '状態: 初期化中'
+    echo '状態: ' >> "$record"
+    if sh .template/scripts/project.sh status 2>/dev/null; then exit 1; fi
     echo '状態: 開発中' > "$record"
     sh .template/scripts/project.sh status > "$tmp/status"
     grep -q '^基本前提: 未記入' "$tmp/status"
+    for heading in 基本前提 目的と利用者 最初の完成条件 制約と判断 検証と次の作業; do
+        printf '## %s\n本文 <!-- 補足 -->\n' "$heading" >> "$record"
+    done
+    mkdir scripts
+    echo 'exit 1' >scripts/test.sh
+    echo 'exit 0' >scripts/test-local.sh
+    sh .template/scripts/project.sh verify --compact
 )
 git clone -q --no-local . "$tmp/source"
 git clone -q --no-local . "$tmp/project"
@@ -233,6 +242,10 @@ TEST
     result=0
     sh .template/scripts/project.sh ci || result=$?
     test "$result" = 8
+    mv scripts/test-local.sh scripts/disabled
+    ln -s missing scripts/test-local.sh
+    if sh .template/scripts/project.sh check; then exit 1; fi
+    rm scripts/test-local.sh
     echo '# empty' >scripts/test-local.sh
     if sh .template/scripts/project.sh check; then exit 1; fi
 )

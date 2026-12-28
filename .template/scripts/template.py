@@ -246,20 +246,20 @@ def check(args):
     missing = [name for name, policy in config["files"].items()
                if policy != "optional" and not local(ROOT, name)]
     require(not missing, "不足または空: " + ", ".join(missing))
-    for path in (".template/scripts/project.sh", ".template/docs/PROJECT.md"):
+    for path in (".template/scripts/project.sh", ".template/scripts/project.py",
+                 ".template/docs/PROJECT.md"):
         require(path in config["files"], "現行の管理対象に不足: " + path)
     check_skills(config)
     data = installation(ROOT, config)
     text = local(ROOT, ".template/docs/PROJECT.md").decode()
-    states = re.findall(r"^状態: (.*)$", text, re.M)
-    require(len(states) == 1 and states[0] in ("未着手", "初期化中", "移行中", "開発中"),
-            "開発状態が不正です")
-    if states[0] == "移行中":
+    from project import parse_record
+    state, _ = parse_record(text)
+    if state == "移行中":
         require(data["installationMode"] == "adoption", "移行中は adoption を記録してください")
-    if states[0] == "開発中":
+    if state == "開発中":
         require(local(ROOT, "scripts/test.sh"), "scripts/test.sh が必要です")
     check_paseo()
-    print("管理設定と必須ファイルを確認しました。状態:", states[0])
+    print("管理設定と必須ファイルを確認しました。状態:", state)
 
 
 def relocated(old, new):

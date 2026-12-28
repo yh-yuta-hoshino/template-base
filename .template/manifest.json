@@ -49,6 +49,7 @@
     ".template/scripts/doctor.sh": "merge",
     ".template/scripts/install.sh": "merge",
     ".template/scripts/pr_title.py": "merge",
+    ".template/scripts/project.py": "merge",
     ".template/scripts/project.sh": "merge",
     ".template/scripts/setup.sh": "merge",
     ".template/scripts/template-check.sh": "merge",
