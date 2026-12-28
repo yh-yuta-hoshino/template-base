@@ -8,7 +8,7 @@ git clone -q --no-local . "$tmp/repo"
 cd "$tmp/repo"
 bin=$tmp/bin
 mkdir "$bin"
-for name in git sh sed awk grep dirname mkdir rmdir; do
+for name in git sh dirname mkdir rmdir; do
     ln -s "$(command -v "$name")" "$bin/$name"
 done
 export REAL_LN="$(command -v ln)" REAL_PYTHON="$(command -v python3)" LOG="$tmp/commands"
@@ -25,6 +25,16 @@ esac
 STUB
 chmod +x "$bin/id" "$bin/apt-get"
 run_setup() { PATH="$bin" sh .template/scripts/setup.sh; }
+# 一時領域を使えない時点で依存導入を始めない。
+ln -s "$tmp" .paseo/tmp
+if FAKE_UID=0 run_setup; then exit 1; fi
+test ! -e "$LOG"
+rm .paseo/tmp
+echo keep >.paseo/tmp
+if FAKE_UID=0 run_setup; then exit 1; fi
+test ! -e "$LOG"
+grep -Fxq keep .paseo/tmp
+rm .paseo/tmp
 if run_setup; then exit 1; fi
 if FAKE_UID=0 TEMPLATE_ALLOW_SYSTEM_INSTALL=0 run_setup; then exit 1; fi
 test ! -e "$LOG"
@@ -50,5 +60,10 @@ esac
 HOOK
 run_setup
 test -s .installed
-echo 'exit 1' >>scripts/dependencies.sh
+rmdir .paseo/tmp
+echo 'if [ "$1" = install ]; then "$REAL_LN" -s . .paseo/tmp; fi' >>scripts/dependencies.sh
+if run_setup; then exit 1; fi
+test -L .paseo/tmp
+rm .paseo/tmp
+echo 'exit 1' >scripts/dependencies.sh
 if run_setup; then exit 1; fi

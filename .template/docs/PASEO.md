@@ -31,6 +31,8 @@ Paseo を実行するホストまたはコンテナに Git、Python 3.9 以上�
 
 `pr-status` と `pr-checks` は GitHub のリモートと、Paseo 実行ユーザーで認証済みの GitHub CLI が必要。認証状態は同じ環境で `gh auth status` を使って確認する。GitHub を使わない場合は両項目を削除してよい。
 
+`template-check` は setup・teardown と scripts 内の単純な呼び出し（例 `sh .paseo/check.sh --verbose`、`python3 .template/scripts/branch_name.py`）について、リポジトリ内の参照先を実行せずに確認する。変数展開やパイプなどを含む複合コマンドは個別に動作を確認する。
+
 ## 派生プロジェクトでの変更
 
 - 依存関係の準備は scripts/dependencies.sh、高速な検査は `scripts/test-local.sh`、CI の全体検査は `scripts/test.sh` に追加する。setup は不足する必須ツールを導入する。check は未追跡ファイルの内容やコミット済みの変更も検査しない。

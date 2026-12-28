@@ -14,11 +14,6 @@ system_install() {
     fi
     set --
     command -v git >/dev/null 2>&1 || set -- "$@" git
-    command -v sed >/dev/null 2>&1 || set -- "$@" sed
-    command -v grep >/dev/null 2>&1 || set -- "$@" grep
-    if ! command -v awk >/dev/null 2>&1; then
-        set -- "$@" gawk
-    fi
     for tool in dirname mkdir rmdir; do
         if ! command -v "$tool" >/dev/null 2>&1; then
             set -- "$@" coreutils

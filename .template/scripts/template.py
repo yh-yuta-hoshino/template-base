@@ -4,7 +4,9 @@ import json
 import re
 import subprocess
 import sys
+from io import BytesIO
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ".template/manifest.json"
@@ -16,8 +18,8 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def git(root, *args):
-    return subprocess.check_output(["git", "-C", str(root), *args])
+def git(root, *args, data=None):
+    return subprocess.check_output(["git", "-C", str(root), *args], input=data)
 
 
 def manifest(data):
@@ -80,14 +82,55 @@ def show_source(args):
     print(url)
 
 
+def read_files(root, rev, names):
+    """管理対象の通常ファイルを Git からまとめて取得する。"""
+    entries = git(root, "ls-tree", "-z", rev, "--", *names)
+    objects = {}
+    for entry in entries.split(b"\0"):
+        if not entry:
+            continue
+        info, path = entry.split(b"\t", 1)
+        mode, kind, oid = info.split()
+        name = path.decode()
+        require(mode in (b"100644", b"100755") and kind == b"blob",
+                "テンプレート元の通常ファイルを確認: " + name)
+        objects[name] = oid
+    missing = names.keys() - objects.keys()
+    require(not missing, "テンプレート元に不足: " + ", ".join(sorted(missing)))
+
+    # 改行を含む内容もバイト長で区切り、取得失敗と空ファイルを区別する。
+    request = b"".join(objects[name] + b"\n" for name in names)
+    stream = BytesIO(git(root, "cat-file", "--batch", data=request))
+    contents = {}
+    for name in names:
+        header = stream.readline().split()
+        require(len(header) == 3 and header[:2] == [objects[name], b"blob"],
+                "テンプレート元の読み込み失敗: " + name)
+        contents[name] = stream.read(int(header[2]))
+        require(stream.read(1) == b"\n", "テンプレート元の内容が不完全: " + name)
+    return contents
+
+
+class Snapshot:
+    def __init__(self, root, rev):
+        config = manifest(git(root, "show", rev + ":" + MANIFEST))
+        self.rev = rev
+        self.version = config["templateVersion"]
+        self.policies = config["files"]
+        self.contents = read_files(root, rev, self.policies)
+
+    @property
+    def url(self):
+        return source_url(json.loads(self.contents[STATE]))
+
+
 def source(root):
     require(not git(root, "status", "--porcelain"), "変更のないテンプレートを指定してください")
     rev = git(root, "rev-parse", "HEAD").decode().strip()
-    config = manifest(git(root, "show", rev + ":" + MANIFEST))
-    url = source_url(json.loads(git(root, "show", rev + ":" + STATE)))
-    print("sourceUrl:", url or "未設定")
-    print("templateVersion:", config["templateVersion"], "sourceCommit:", rev)
-    return rev, config
+    current = Snapshot(root, rev)
+    print("sourceUrl:", current.url or "未設定")
+    print("templateVersion:", current.version, "sourceCommit:", rev)
+    return current
 
 
 def report(args, action, name):
@@ -100,14 +143,14 @@ def report(args, action, name):
 def adopt(args):
     target = target_root(args.target)
     require(target != ROOT, "テンプレート自身には導入できません")
-    rev, config = source(ROOT)
-    for name, policy in config["files"].items():
+    new = source(ROOT)
+    for name, policy in new.policies.items():
         try:
             current = local(target, name)
         except ValueError:
             print("CONFLICT", name)
             continue
-        incoming = git(ROOT, "show", rev + ":" + name)
+        incoming = new.contents[name]
         if current is None:
             action = "SKIP" if policy == "optional" else "ADD"
         elif current == incoming or policy == "local":
@@ -161,6 +204,20 @@ def check_skills(config):
                 require(ROOT in dest.parents and dest.is_file(), "参照先を確認: " + path)
 
 
+def check_command(command, *, hook=False):
+    """単純なスクリプト呼び出しだけを静的に確認する。"""
+    match = re.fullmatch(
+        r"(?:(sh|python3)\s+)?([\w./-]+\.(?:sh|py))(?:\s+[\w./-]+)*", command.strip())
+    if not match:
+        return
+    interpreter, path = match.groups()
+    # 派生先の scripts には PATH 上のツールや絶対パスの指定もある。
+    if not hook and (path.startswith("/") or (not interpreter and "/" not in path)):
+        return
+    require(not path.startswith("/") and ".." not in path.split("/")
+            and local(ROOT, path), "Paseo の参照先を確認: " + path)
+
+
 def check_paseo():
     raw = local(ROOT, "paseo.json")
     require(raw and len(raw) <= 262144, "paseo.json は空でない 256 KiB 以下のファイルにしてください")
@@ -179,13 +236,9 @@ def check_paseo():
         require(isinstance(commands, list) and commands and all(map(text, commands)),
                 "Paseo の処理を確認: " + key)
         for command in commands:
-            # 単純なリポジトリ内のシェル参照だけを検査し、任意のコマンドを実行しない。
-            match = re.fullmatch(r"(?:sh\s+)?(?:\./)?([\w./-]+\.sh)", command.strip())
-            if match:
-                path = match[1]
-                require(not path.startswith("/") and ".." not in path.split("/")
-                        and local(ROOT, path), "Paseo の参照先を確認: " + path)
-    scripts = config["scripts"]
+            check_command(command, hook=True)
+    scripts = config.get("scripts")
+    require(isinstance(scripts, dict), "Paseo の scripts を確認してください")
     for name in ("check", "verify", "project-status", "template-check", "doctor", "setup",
                  "cleanup", "branch-check", "check-verbose"):
         require(name in scripts, "Paseo の項目が不足: " + name)
@@ -193,6 +246,7 @@ def check_paseo():
         require(isinstance(item, dict) and text(item.get("command"))
                 and item.get("type", "script") in ("script", "service"),
                 "Paseo のコマンドまたは種別を確認: " + name)
+        check_command(item["command"])
         if item.get("type") == "service" and "port" in item:
             require(type(item["port"]) is int and 1 <= item["port"] <= 65535,
                     "Paseo のサービスのポートを確認: " + name)
@@ -203,20 +257,20 @@ def check(args):
     missing = [name for name, policy in config["files"].items()
                if policy != "optional" and not local(ROOT, name)]
     require(not missing, "不足または空: " + ", ".join(missing))
-    for path in (".template/scripts/project.sh", ".template/docs/PROJECT.md"):
+    for path in (".template/scripts/project.sh", ".template/scripts/project.py",
+                 ".template/docs/PROJECT.md"):
         require(path in config["files"], "現行の管理対象に不足: " + path)
     check_skills(config)
     data = installation(ROOT, config)
     text = local(ROOT, ".template/docs/PROJECT.md").decode()
-    states = re.findall(r"^状態: (.*)$", text, re.M)
-    require(len(states) == 1 and states[0] in ("未着手", "初期化中", "移行中", "開発中"),
-            "開発状態が不正です")
-    if states[0] == "移行中":
+    from project import parse_record
+    state, _ = parse_record(text)
+    if state == "移行中":
         require(data["installationMode"] == "adoption", "移行中は adoption を記録してください")
-    if states[0] == "開発中":
+    if state == "開発中":
         require(local(ROOT, "scripts/test.sh"), "scripts/test.sh が必要です")
     check_paseo()
-    print("管理設定と必須ファイルを確認しました。状態:", states[0])
+    print("管理設定と必須ファイルを確認しました。状態:", state)
 
 
 def relocated(old, new):
@@ -236,26 +290,52 @@ def relocated(old, new):
     return result
 
 
-def upgrade(args):
-    from tempfile import TemporaryDirectory
+def merge_action(current, before, incoming):
+    with TemporaryDirectory() as tmp:
+        files = [Path(tmp) / key for key in ("local", "base", "new")]
+        for path, content in zip(files, (current, before, incoming)):
+            path.write_bytes(content)
+        result = subprocess.run(["git", "merge-file", "-p", *files], stdout=subprocess.DEVNULL)
+    # git merge-file は競合数を最大 127 で返す。実行エラーは比較失敗。
+    require(0 <= result.returncode <= 127, "git merge-file による比較に失敗しました")
+    return "CONFLICT" if result.returncode else "MERGE"
 
+
+def upgrade_action(policy, old_policy, current, before, incoming):
+    if policy == "local":
+        return "KEEP" if current else "REVIEW-LOCAL"
+    if current == incoming:
+        return "KEEP"
+    if current is None:
+        if policy == "optional":
+            return "SKIP"
+        return "ADD" if before is None else "REVIEW-MISSING"
+    if old_policy in (None, "local"):
+        return "MERGE"
+    if current == before:
+        return "UPDATE"
+    if incoming == before:
+        return "KEEP"
+    return merge_action(current, before, incoming)
+
+
+def upgrade(args):
     target = target_root(args.target)
     require(target != ROOT, "派生先を指定してください")
-    head, new = source(ROOT)
+    new = source(ROOT)
     installed = manifest(local(target, MANIFEST))
     record = installation(target, installed)
-    incoming_url = source_url(json.loads(git(ROOT, "show", head + ":" + STATE)))
-    if incoming_url != source_url(record):
+    if new.url != source_url(record):
         print("REVIEW-SOURCE テンプレート元の URL が異なります。取得先を確認してください")
     base = record["sourceCommit"]
     require(base, "先にテンプレート元の導入コミットを特定してください")
     require(subprocess.call(["git", "-C", str(ROOT), "merge-base", "--is-ancestor",
-                             base, head]) == 0, "導入元を含む履歴を取得し、更新方向を確認してください")
-    old = manifest(git(ROOT, "show", base + ":" + MANIFEST))
-    require(old["templateVersion"] == record["templateVersion"], "導入元の版と記録が不一致です")
+                             base, new.rev]) == 0, "導入元を含む履歴を取得し、更新方向を確認してください")
+    old = Snapshot(ROOT, base)
+    require(old.version == record["templateVersion"], "導入元の版と記録が不一致です")
     conflicts = False
-    moves = relocated(old["files"], new["files"])
-    paths = (old["files"].keys() | new["files"].keys()) - set(moves.values())
+    moves = relocated(old.policies, new.policies)
+    paths = (old.policies.keys() | new.policies.keys()) - set(moves.values())
     for name in sorted(paths):
         previous = moves.get(name, name)
         try:
@@ -270,32 +350,12 @@ def upgrade(args):
             print("CONFLICT", name, "旧パス", previous)
             conflicts = True
             continue
-        policy = new["files"].get(name)
+        policy = new.policies.get(name)
         if policy is None:
             print("REVIEW-HISTORY" if name == "CHANGELOG.md" else "REVIEW-REMOVED", name)
             continue
-        if policy == "local":
-            report(args, "KEEP" if current else "REVIEW-LOCAL", name)
-            continue
-        incoming = git(ROOT, "show", head + ":" + name)
-        before = git(ROOT, "show", base + ":" + previous) if previous in old["files"] else None
-        if current == incoming:
-            action = "KEEP"
-        elif current is None:
-            action = "SKIP" if policy == "optional" else ("ADD" if before is None else "REVIEW-MISSING")
-        elif old["files"].get(previous) in (None, "local"):
-            action = "MERGE"
-        elif current == before:
-            action = "UPDATE"
-        elif incoming == before:
-            action = "KEEP"
-        else:
-            with TemporaryDirectory() as tmp:
-                files = [Path(tmp) / k for k in ("local", "base", "new")]
-                for path, content in zip(files, (current, before, incoming)):
-                    path.write_bytes(content)
-                result = subprocess.run(["git", "merge-file", "-p", *files], stdout=subprocess.PIPE)
-                action = "MERGE" if result.returncode == 0 else "CONFLICT"
+        action = upgrade_action(policy, old.policies.get(previous), current,
+                                old.contents.get(previous), new.contents[name])
         if action == "CONFLICT":
             conflicts = True
         report(args, action, name)
@@ -310,16 +370,13 @@ def upgrade(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(required=True)
-    cmd = commands.add_parser("adopt")
-    cmd.add_argument("target")
-    cmd.add_argument("--compact", action="store_true", help="KEEP と SKIP は件数のみ表示")
-    cmd.set_defaults(run=adopt)
+    for name, handler in (("adopt", adopt), ("upgrade", upgrade)):
+        cmd = commands.add_parser(name)
+        cmd.add_argument("target")
+        cmd.add_argument("--compact", action="store_true", help="KEEP と SKIP は件数のみ表示")
+        cmd.set_defaults(run=handler)
     commands.add_parser("source-url").set_defaults(run=show_source)
     commands.add_parser("check").set_defaults(run=check)
-    cmd = commands.add_parser("upgrade")
-    cmd.add_argument("target")
-    cmd.add_argument("--compact", action="store_true", help="KEEP と SKIP は件数のみ表示")
-    cmd.set_defaults(run=upgrade)
     args = parser.parse_args()
     args.omitted = {"KEEP": 0, "SKIP": 0}
     try:

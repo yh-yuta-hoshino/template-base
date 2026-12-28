@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "templateVersion": "1.11.1",
+  "templateVersion": "1.12.0",
   "files": {
     ".agents/skills/adopt-template/SKILL.md": "merge",
     ".agents/skills/bootstrap/SKILL.md": "merge",
@@ -45,10 +45,12 @@
     ".template/manifest.json": "merge",
     ".template/scripts/adopt.sh": "merge",
     ".template/scripts/branch_name.py": "merge",
+    ".template/scripts/check_history.py": "merge",
     ".template/scripts/cleanup.sh": "merge",
     ".template/scripts/doctor.sh": "merge",
     ".template/scripts/install.sh": "merge",
     ".template/scripts/pr_title.py": "merge",
+    ".template/scripts/project.py": "merge",
     ".template/scripts/project.sh": "merge",
     ".template/scripts/setup.sh": "merge",
     ".template/scripts/template-check.sh": "merge",

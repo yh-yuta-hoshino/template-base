@@ -9,10 +9,10 @@ export GIT_COMMITTER_NAME=Test GIT_COMMITTER_EMAIL=test@example.org
 # 基本前提だけを表示し、未記入のまま初期化を完了させない。
 (
     mkdir -p "$tmp/context/.template/docs" "$tmp/context/.template/scripts"
-    cp .template/scripts/project.sh "$tmp/context/.template/scripts/"
+    cp .template/scripts/project.sh .template/scripts/project.py "$tmp/context/.template/scripts/"
     cd "$tmp/context"
     record=.template/docs/PROJECT.md
-    printf '%s\n' '状態: 初期化中' '## 基本前提' '<!-- 記入例 -->' > "$record"
+    printf '%s\n' '状態: 初期化中' '## 基本前提' '<!--' '記入例' '状態: 開発中' '-->' > "$record"
     echo '利用方法' > README.md
     if sh .template/scripts/project.sh verify > "$tmp/error" 2>&1; then exit 1; fi
     grep -Fxq '未記入の項目: 基本前提' "$tmp/error"
@@ -21,9 +21,18 @@ export GIT_COMMITTER_NAME=Test GIT_COMMITTER_EMAIL=test@example.org
 基本前提:
 Git Sync で運用'
     test "$(sh .template/scripts/project.sh status --state-only)" = '状態: 初期化中'
+    echo '状態: ' >> "$record"
+    if sh .template/scripts/project.sh status 2>/dev/null; then exit 1; fi
     echo '状態: 開発中' > "$record"
     sh .template/scripts/project.sh status > "$tmp/status"
     grep -q '^基本前提: 未記入' "$tmp/status"
+    for heading in 基本前提 目的と利用者 最初の完成条件 制約と判断 検証と次の作業; do
+        printf '## %s\n本文 <!-- 補足 -->\n' "$heading" >> "$record"
+    done
+    mkdir scripts
+    echo 'exit 1' >scripts/test.sh
+    echo 'exit 0' >scripts/test-local.sh
+    sh .template/scripts/project.sh verify --compact
 )
 git clone -q --no-local . "$tmp/source"
 git clone -q --no-local . "$tmp/project"
@@ -62,6 +71,9 @@ for group, key, value in (
     ("worktree", "setup", ["sh missing.sh"]),
     ("worktree", "teardown", []),
     ("scripts", "check", {"command": " "}),
+    ("scripts", "check", {"command": "sh .paseo/missing.sh --compact"}),
+    ("scripts", "verify", {"command": "python3 .template/scripts/missing.py verify"}),
+    ("scripts", "check", {"command": "sh ../outside.sh"}),
     ("scripts", "dev", {"type": "unknown", "command": "true"}),
     ("scripts", "dev", {"type": "service", "command": "true", "port": 65536}),
 ):
@@ -233,6 +245,10 @@ TEST
     result=0
     sh .template/scripts/project.sh ci || result=$?
     test "$result" = 8
+    mv scripts/test-local.sh scripts/disabled
+    ln -s missing scripts/test-local.sh
+    if sh .template/scripts/project.sh check; then exit 1; fi
+    rm scripts/test-local.sh
     echo '# empty' >scripts/test-local.sh
     if sh .template/scripts/project.sh check; then exit 1; fi
 )
@@ -244,6 +260,45 @@ done
 for title in '接頭辞なし' 'Merge branch main' 'Revert "fix: test"' 'fix: ' 'fix:missing space'; do
     if python3 .template/scripts/pr_title.py "$title" 2>/dev/null; then exit 1; fi
 done
+
+# 同じ履歴でも PR タイトルとコミット件名では例外が異なる。
+(
+    checker=$PWD/.template/scripts/check_history.py
+    git init -q "$tmp/history"
+    cd "$tmp/history"
+    git commit -q --allow-empty -m '対象外の古い件名'
+    export BASE HEAD_SHA TITLE GITHUB_EVENT_NAME
+    BASE=$(git rev-parse HEAD)
+    git commit -q --allow-empty -m 'Revert "fix: テスト"'
+    HEAD_SHA=$(git rev-parse HEAD)
+    TITLE='fix: テスト'
+    GITHUB_EVENT_NAME=pull_request
+    python3 -B "$checker"
+    TITLE='Revert "fix: テスト"'
+    if python3 -B "$checker" > "$tmp/error"; then exit 1; fi
+    grep -q '^::error::PR タイトル' "$tmp/error"
+    GITHUB_EVENT_NAME=push
+    python3 -B "$checker"
+    git checkout -q -b side "$BASE"
+    git commit -q --allow-empty -m 'docs: 記録を追記する'
+    git checkout -q --detach "$HEAD_SHA"
+    git merge -q --no-ff -m 'Merge branch side' side
+    HEAD_SHA=$(git rev-parse HEAD)
+    python3 -B "$checker"
+    git commit -q --allow-empty -m 'Merge と書いただけの通常コミット'
+    git commit -q --allow-empty -m 'fix: 新しい件名'
+    HEAD_SHA=$(git rev-parse HEAD)
+    if python3 -B "$checker" > "$tmp/error"; then exit 1; fi
+    grep -q '^::error::コミット ' "$tmp/error"
+    BASE=0000000000000000000000000000000000000000
+    python3 -B "$checker"
+    printf 'trailing space \n' > example
+    git add example
+    git commit -qm 'test: 末尾空白を追加する'
+    HEAD_SHA=$(git rev-parse HEAD)
+    if python3 -B "$checker" > "$tmp/error"; then exit 1; fi
+    grep -q 'example:1:' "$tmp/error"
+)
 
 # 共通スキルの破損は検出し、派生先独自のスキルは保持する。
 (
@@ -262,6 +317,41 @@ done
         if sh .template/scripts/template-check.sh >/dev/null 2>&1; then exit 1; fi
     done
 )
+
+# 一括取得がバイト列を保持し、上流のリンクや欠落を見逃さない。
+python3 -B - "$tmp" <<'PYTHON'
+import runpy
+import subprocess
+import sys
+from pathlib import Path
+from unittest.mock import patch
+
+api = runpy.run_path(".template/scripts/template.py")
+root = Path(sys.argv[1]) / "snapshot"
+subprocess.run(["git", "init", "-q", root], check=True)
+values = {"empty": b"", "bytes": b"a\n\x00b", "last": b"no newline"}
+for name, data in values.items():
+    (root / name).write_bytes(data)
+(root / "link").symlink_to("last")
+api["git"](root, "add", ".")
+api["git"](root, "commit", "-qm", "test: 比較用ファイルを作成する")
+assert api["read_files"](root, "HEAD", values) == values
+for name in ("link", "missing"):
+    try:
+        api["read_files"](root, "HEAD", {name: "merge"})
+    except ValueError as error:
+        assert name in str(error)
+    else:
+        raise AssertionError(name)
+with patch("subprocess.run") as run:
+    run.return_value.returncode = 255
+    try:
+        api["merge_action"](b"a", b"b", b"c")
+    except ValueError as error:
+        assert "merge-file" in str(error)
+    else:
+        raise AssertionError("比較エラーを競合として処理")
+PYTHON
 
 # 旧版の同名ファイルを扱うのは、旧管理一覧に登録されていた場合に限る。
 python3 -B - <<'PY'

@@ -2,7 +2,7 @@
 set -eu
 case "$0" in */*) cd "${0%/*}/../.." ;; *) exit 2 ;; esac
 failed=0
-for tool in git python3 sh sed awk grep dirname mkdir rmdir; do
+for tool in git python3 sh dirname mkdir rmdir; do
     if ! command -v "$tool" >/dev/null 2>&1; then
         printf '不足: %s\n' "$tool" >&2
         failed=1
