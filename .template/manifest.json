@@ -5,6 +5,7 @@
     ".agents/skills/adopt-template/SKILL.md": "merge",
     ".agents/skills/bootstrap/SKILL.md": "merge",
     ".agents/skills/commit-changes/SKILL.md": "merge",
+    ".agents/skills/merge-main/SKILL.md": "merge",
     ".agents/skills/create-pr/SKILL.md": "merge",
     ".agents/skills/create-project-skill/SKILL.md": "merge",
     ".agents/skills/fix-ci/SKILL.md": "merge",
