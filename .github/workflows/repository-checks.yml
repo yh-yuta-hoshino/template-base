@@ -25,39 +25,7 @@ jobs:
           TITLE: ${{ github.event.pull_request.title }}
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: |
-          python3 -B - <<'PYTHON'
-          import os
-          import re
-          import subprocess
-
-          import runpy
-          valid = runpy.run_path(".template/scripts/pr_title.py")["valid"]
-
-          failures = []
-          if os.environ['GITHUB_EVENT_NAME'] == 'pull_request' and not valid(os.environ['TITLE']):
-              failures.append('PR タイトル')
-          base, head = os.environ['BASE'], os.environ['HEAD_SHA']
-          revision = base + '..' + head
-          if os.environ['GITHUB_EVENT_NAME'] == 'push':
-              if base == '0' * 40 or subprocess.run(['git', 'cat-file', '-e', base]).returncode:
-                  revision = head + '^!'
-                  subprocess.run(['git', 'diff-tree', '--root', '-p', '--check', head], check=True)
-              else:
-                  subprocess.run(['git', 'diff', '--check', base, head], check=True)
-          log = subprocess.check_output(
-              ['git', 'log', '--no-merges', '-z', '--format=%H %s', revision]
-          ).decode('utf-8', errors='replace')
-          for entry in log.rstrip('\0').split('\0'):
-              if entry:
-                  sha, subject = entry.split(' ', 1)
-                  # git revert の自動生成形式はコミット件名だけで許可する。
-                  if not valid(subject) and not re.fullmatch(r'Revert ".*\S.*"', subject):
-                      failures.append('コミット ' + sha[:12])
-          for label in failures:
-              print(f'::error::{label} は「type(scope): 要約」の形式で記述してください。scope は省略できます。')
-          raise SystemExit(bool(failures))
-          PYTHON
+        run: python3 -B .template/scripts/check_history.py
       - name: Check whitespace introduced by the PR
         if: github.event_name == 'pull_request'
         run: git diff --check HEAD^1 HEAD

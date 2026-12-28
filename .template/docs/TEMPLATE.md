@@ -18,7 +18,7 @@
 
 Python 3.9 以上を用意する。ルートで `sh .template/scripts/template-check.sh` を実行すると、管理一覧にある必須ファイルの存在、導入記録の版・形式、状態行、Paseo の主要項目を確認する。Paseo の template-check、check と GitHub Actions からも実行できる。構成の検査だけでは、設定内容の同等性や製品の動作は保証できない。テストは別途 verify で実行する。
 
-テンプレート本体の保守時は、変更をコミットした検証用コピーで `sh .template/scripts/test-template.sh` を実行する。Git、Python 3.9 以上、GNU sed を使い、一時リポジトリで導入と更新を検査する。派生先での製品テストには含めない。
+テンプレート本体の保守時は、変更をコミットした検証用コピーで `sh .template/scripts/test-template.sh` を実行する。Git、Python 3.9 以上、GNU sed を使い、一時リポジトリで導入・更新、プロジェクト記録、Paseo の設定、テストの選択、CI の件名検査を確認する。OS 依存の導入は [test-install.sh](../scripts/test-install.sh) で模擬検証する。派生先での製品テストには含めない。
 
 ## テンプレート元の URL
 

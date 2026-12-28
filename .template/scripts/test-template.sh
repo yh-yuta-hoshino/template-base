@@ -261,6 +261,45 @@ for title in '接頭辞なし' 'Merge branch main' 'Revert "fix: test"' 'fix: ' 
     if python3 .template/scripts/pr_title.py "$title" 2>/dev/null; then exit 1; fi
 done
 
+# 同じ履歴でも PR タイトルとコミット件名では例外が異なる。
+(
+    checker=$PWD/.template/scripts/check_history.py
+    git init -q "$tmp/history"
+    cd "$tmp/history"
+    git commit -q --allow-empty -m '対象外の古い件名'
+    export BASE HEAD_SHA TITLE GITHUB_EVENT_NAME
+    BASE=$(git rev-parse HEAD)
+    git commit -q --allow-empty -m 'Revert "fix: テスト"'
+    HEAD_SHA=$(git rev-parse HEAD)
+    TITLE='fix: テスト'
+    GITHUB_EVENT_NAME=pull_request
+    python3 -B "$checker"
+    TITLE='Revert "fix: テスト"'
+    if python3 -B "$checker" > "$tmp/error"; then exit 1; fi
+    grep -q '^::error::PR タイトル' "$tmp/error"
+    GITHUB_EVENT_NAME=push
+    python3 -B "$checker"
+    git checkout -q -b side "$BASE"
+    git commit -q --allow-empty -m 'docs: 記録を追記する'
+    git checkout -q --detach "$HEAD_SHA"
+    git merge -q --no-ff -m 'Merge branch side' side
+    HEAD_SHA=$(git rev-parse HEAD)
+    python3 -B "$checker"
+    git commit -q --allow-empty -m 'Merge と書いただけの通常コミット'
+    git commit -q --allow-empty -m 'fix: 新しい件名'
+    HEAD_SHA=$(git rev-parse HEAD)
+    if python3 -B "$checker" > "$tmp/error"; then exit 1; fi
+    grep -q '^::error::コミット ' "$tmp/error"
+    BASE=0000000000000000000000000000000000000000
+    python3 -B "$checker"
+    printf 'trailing space \n' > example
+    git add example
+    git commit -qm 'test: 末尾空白を追加する'
+    HEAD_SHA=$(git rev-parse HEAD)
+    if python3 -B "$checker" > "$tmp/error"; then exit 1; fi
+    grep -q 'example:1:' "$tmp/error"
+)
+
 # 共通スキルの破損は検出し、派生先独自のスキルは保持する。
 (
     cd "$tmp/project"
