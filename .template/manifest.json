@@ -53,6 +53,7 @@
     ".template/scripts/project.py": "merge",
     ".template/scripts/project.sh": "merge",
     ".template/scripts/setup.sh": "merge",
+    ".template/scripts/sync_main.py": "merge",
     ".template/scripts/template-check.sh": "merge",
     ".template/scripts/template.py": "merge",
     ".template/scripts/upgrade.sh": "merge",

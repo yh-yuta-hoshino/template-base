@@ -34,6 +34,64 @@ Git Sync で運用'
     echo 'exit 0' >scripts/test-local.sh
     sh .template/scripts/project.sh verify --compact
 )
+# 更新依頼時だけ、派生先の別作業ツリーにある main を同期する。
+(
+    sync=$PWD/.template/scripts/sync_main.py
+    upstream="$tmp/upstream"
+    main="$tmp/local main"
+    git init -q -b main "$upstream"
+    echo old > "$upstream/paseo.json"
+    git -C "$upstream" add paseo.json
+    git -C "$upstream" commit -qm base
+    git clone -q -o project "$upstream" "$main"
+    git -C "$main" worktree add -q -b feat/update "$tmp/update"
+    cd "$tmp/update"
+    echo work > paseo.json
+    base=$(git rev-parse HEAD)
+    echo new > "$upstream/paseo.json"
+    git -C "$upstream" commit -qam update
+
+    expect_stop() {
+        if python3 "$sync" > "$tmp/reason" 2>&1; then exit 1; fi
+        grep -Fq "$1" "$tmp/reason"
+        test "$(git rev-parse main)" = "$2"
+    }
+    echo keep > "$main/other"
+    expect_stop '?? other' "$base"
+    test "$(cat "$main/other")" = keep
+    rm "$main/other"
+    echo local > "$main/paseo.json"
+    expect_stop ' M paseo.json' "$base"
+    git -C "$main" add paseo.json
+    expect_stop 'M  paseo.json' "$base"
+    test "$(git rev-parse project/main)" = "$base"
+    test "$(git -C "$main" show :paseo.json)" = local
+    git -C "$main" restore --source=HEAD --staged --worktree paseo.json
+
+    python3 "$sync"
+    python3 "$sync"
+    test "$(git rev-parse main)" = "$(git -C "$upstream" rev-parse HEAD)"
+    test "$(cat "$main/paseo.json")" = new
+    test "$(git rev-parse HEAD)" = "$base"
+    test "$(cat paseo.json)" = work
+
+    echo mine > "$main/paseo.json"
+    git -C "$main" commit -qam local
+    ahead=$(git rev-parse main)
+    expect_stop 'ローカル固有' "$ahead"
+    echo latest > "$upstream/paseo.json"
+    git -C "$upstream" commit -qam diverged
+    expect_stop 'ローカル固有' "$ahead"
+    test "$(cat "$main/paseo.json")" = mine
+    git -C "$main" remote set-url project "$tmp/missing"
+    expect_stop 'git fetch' "$ahead"
+    git -C "$main" config branch.main.merge refs/heads/other
+    expect_stop '追跡先' "$ahead"
+    git -C "$main" branch --unset-upstream
+    expect_stop '追跡先' "$ahead"
+    git -C "$main" switch -q --detach
+    expect_stop '一意に特定できません' "$ahead"
+)
 git clone -q --no-local . "$tmp/source"
 git clone -q --no-local . "$tmp/project"
 src=$tmp/source
@@ -148,7 +206,7 @@ cp "$src/AGENTS.md" "$dst/AGENTS.md"
 sh "$src/.template/scripts/upgrade.sh" "$dst" > "$tmp/plan"
 grep -Fxq 'KEEP AGENTS.md' "$tmp/plan"
 grep -q custom-server "$dst/paseo.json"
-# 派生先だけの変更では通知せず、上流の変更を取り込む場合は省略表示でも通知する。
+# 比較は通常表示でも省略表示でも、設定の更新案だけを示す。
 if grep -q '^NOTE paseo.json' "$tmp/plan"; then exit 1; fi
 cp "$src/paseo.json" "$tmp/original"
 cp "$tmp/original" "$dst/paseo.json"
@@ -156,7 +214,7 @@ echo >> "$src/paseo.json"
 git -C "$src" commit -qam 'test: Paseo 設定の更新を模擬する'
 sh "$src/.template/scripts/upgrade.sh" "$dst" --compact > "$tmp/short"
 grep -Fxq 'UPDATE paseo.json' "$tmp/short"
-grep -q '^NOTE paseo.json .*手動で更新してください' "$tmp/short"
+if grep -q '^NOTE paseo.json' "$tmp/short"; then exit 1; fi
 cmp "$tmp/original" "$dst/paseo.json"
 sh "$dst/.template/scripts/template-check.sh"
 rm "$dst/paseo.json"
