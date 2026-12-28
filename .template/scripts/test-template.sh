@@ -71,6 +71,9 @@ for group, key, value in (
     ("worktree", "setup", ["sh missing.sh"]),
     ("worktree", "teardown", []),
     ("scripts", "check", {"command": " "}),
+    ("scripts", "check", {"command": "sh .paseo/missing.sh --compact"}),
+    ("scripts", "verify", {"command": "python3 .template/scripts/missing.py verify"}),
+    ("scripts", "check", {"command": "sh ../outside.sh"}),
     ("scripts", "dev", {"type": "unknown", "command": "true"}),
     ("scripts", "dev", {"type": "service", "command": "true", "port": 65536}),
 ):

@@ -204,6 +204,20 @@ def check_skills(config):
                 require(ROOT in dest.parents and dest.is_file(), "参照先を確認: " + path)
 
 
+def check_command(command, *, hook=False):
+    """単純なスクリプト呼び出しだけを静的に確認する。"""
+    match = re.fullmatch(
+        r"(?:(sh|python3)\s+)?([\w./-]+\.(?:sh|py))(?:\s+[\w./-]+)*", command.strip())
+    if not match:
+        return
+    interpreter, path = match.groups()
+    # 派生先の scripts には PATH 上のツールや絶対パスの指定もある。
+    if not hook and (path.startswith("/") or (not interpreter and "/" not in path)):
+        return
+    require(not path.startswith("/") and ".." not in path.split("/")
+            and local(ROOT, path), "Paseo の参照先を確認: " + path)
+
+
 def check_paseo():
     raw = local(ROOT, "paseo.json")
     require(raw and len(raw) <= 262144, "paseo.json は空でない 256 KiB 以下のファイルにしてください")
@@ -222,13 +236,9 @@ def check_paseo():
         require(isinstance(commands, list) and commands and all(map(text, commands)),
                 "Paseo の処理を確認: " + key)
         for command in commands:
-            # 単純なリポジトリ内のシェル参照だけを検査し、任意のコマンドを実行しない。
-            match = re.fullmatch(r"(?:sh\s+)?(?:\./)?([\w./-]+\.sh)", command.strip())
-            if match:
-                path = match[1]
-                require(not path.startswith("/") and ".." not in path.split("/")
-                        and local(ROOT, path), "Paseo の参照先を確認: " + path)
-    scripts = config["scripts"]
+            check_command(command, hook=True)
+    scripts = config.get("scripts")
+    require(isinstance(scripts, dict), "Paseo の scripts を確認してください")
     for name in ("check", "verify", "project-status", "template-check", "doctor", "setup",
                  "cleanup", "branch-check", "check-verbose"):
         require(name in scripts, "Paseo の項目が不足: " + name)
@@ -236,6 +246,7 @@ def check_paseo():
         require(isinstance(item, dict) and text(item.get("command"))
                 and item.get("type", "script") in ("script", "service"),
                 "Paseo のコマンドまたは種別を確認: " + name)
+        check_command(item["command"])
         if item.get("type") == "service" and "port" in item:
             require(type(item["port"]) is int and 1 <= item["port"] <= 65535,
                     "Paseo のサービスのポートを確認: " + name)

@@ -4,9 +4,9 @@ Paseo を使う場合はエージェントが実行されるホストまたは�
 
 | 用途 | 必要なもの |
 | --- | --- |
-| 共通スクリプト | POSIX sh、Git（worktree、merge-file 対応）、Python 3.9 以上の python3 と標準ライブラリ、sed、awk、grep、dirname、mkdir、rmdir |
+| 共通スクリプト | POSIX sh、Git（worktree、merge-file 対応）、Python 3.9 以上の python3 と標準ライブラリ、dirname、mkdir、rmdir |
 | ローカルコミット | Git の作者名・メールアドレス、リポジトリが要求する署名環境 |
-| テンプレート本体の回帰テスト | GNU sed、mktemp、cmp、ln、cp、cat、rm、一時ディレクトリへの書き込み権限 |
+| テンプレート本体の回帰テスト | GNU sed、grep、mktemp、cmp、ln、cp、cat、rm、一時ディレクトリへの書き込み権限 |
 | CI の YAML 検査を手元で再現 | Ruby と標準の yaml ライブラリ |
 | Paseo での操作 | Paseo を実行できる環境。PR 状況を取得する場合だけ認証済みの GitHub CLI と GitHub リモート |
 | テンプレートの取得・更新 | Git から取得先への通信と読み取り権限。非公開の場合は利用する HTTPS または SSH の認証設定 |
@@ -35,7 +35,7 @@ GitHub Actions の更新は Dependabot、それ以外の対応依存関係は Re
 ## 準備と終了
 既存の Paseo の setup からも同じ処理が呼ばれる。ワークツリー作成時に OS の変更を許可しない場合は、実行環境で TEMPLATE_ALLOW_SYSTEM_INSTALL=0 を設定する。Python の依存や派生先の処理も含めて一切変更したくない場合は doctor のみ実行する。
 
-- 開始時に `sh .template/scripts/setup.sh` で共通環境を検査し、不足ツールと宣言済みの依存を導入する。再検査に成功したら状態と管理設定を確認し、作業ツリー専用の `.paseo/tmp/` を用意する。既存ファイルは上書きしない。
+- 開始時に `sh .template/scripts/setup.sh` で一時領域のパスと共通環境を検査し、不足ツールと宣言済みの依存を導入する。再検査に成功したら状態と管理設定を確認し、作業ツリー専用の `.paseo/tmp/` を用意する。既存ファイルは上書きしない。`.paseo` や `.paseo/tmp` がリンクまたは通常ファイルの場合は依存導入前に停止する。
 - 終了時に `sh .template/scripts/cleanup.sh` を実行する。空の専用ディレクトリだけを削除する。ファイルが残っていれば保持し、リンクを検出したら停止する。アーカイブ時には Paseo 自体が作業ツリーを削除し得るので、必要なデータはここに置かない。
 - どちらも繰り返し実行できる。派生先では準備と終了を対にして実装し、作業ツリーをまたいだサービス停止、ボリューム削除、未追跡ファイルの一括削除を避ける。
 
