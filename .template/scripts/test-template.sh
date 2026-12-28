@@ -263,6 +263,41 @@ done
     done
 )
 
+# 一括取得がバイト列を保持し、上流のリンクや欠落を見逃さない。
+python3 -B - "$tmp" <<'PYTHON'
+import runpy
+import subprocess
+import sys
+from pathlib import Path
+from unittest.mock import patch
+
+api = runpy.run_path(".template/scripts/template.py")
+root = Path(sys.argv[1]) / "snapshot"
+subprocess.run(["git", "init", "-q", root], check=True)
+values = {"empty": b"", "bytes": b"a\n\x00b", "last": b"no newline"}
+for name, data in values.items():
+    (root / name).write_bytes(data)
+(root / "link").symlink_to("last")
+api["git"](root, "add", ".")
+api["git"](root, "commit", "-qm", "test: 比較用ファイルを作成する")
+assert api["read_files"](root, "HEAD", values) == values
+for name in ("link", "missing"):
+    try:
+        api["read_files"](root, "HEAD", {name: "merge"})
+    except ValueError as error:
+        assert name in str(error)
+    else:
+        raise AssertionError(name)
+with patch("subprocess.run") as run:
+    run.return_value.returncode = 255
+    try:
+        api["merge_action"](b"a", b"b", b"c")
+    except ValueError as error:
+        assert "merge-file" in str(error)
+    else:
+        raise AssertionError("比較エラーを競合として処理")
+PYTHON
+
 # 旧版の同名ファイルを扱うのは、旧管理一覧に登録されていた場合に限る。
 python3 -B - <<'PY'
 import runpy
