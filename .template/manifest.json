@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "templateVersion": "1.13.0",
+  "templateVersion": "1.14.0",
   "files": {
     ".agents/skills/adopt-template/SKILL.md": "merge",
     ".agents/skills/bootstrap/SKILL.md": "merge",
